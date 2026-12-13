@@ -3,7 +3,8 @@
 Démonstration de reglow : le résidu des produits de maquillage finis ou inutilisés est récupéré et transformé en peinture pour de nouveaux emballages.
 
 - **Application téléphone** : `index.html`. Onglets Accueil, Simuler, Déposer, Historique : résidu récupéré (en grammes), Eco Points, dépôts avec une icône par produit.
-- **Simulateur** : `index.html#simulation`. Sans borne : choisir un produit, indiquer ce qu’il en reste, voir le résidu estimé, les Eco Points et les récompenses, puis essayer le dépôt sur le téléphone. QR code pour la présentation : `qr-simulation.png`.
+- **Borne de démonstration sur téléphone** : `index.html#simulation` (QR code de la présentation : `qr-simulation.png`). L’écran de la borne s’affiche sur le téléphone : Bonjour, bienvenue → choix du produit et de ce qu’il en reste → Peser → C’est terminé ! Le dépôt s’ajoute au compte.
+- **Simulateur** (onglet Simuler) : calculer les Eco Points de plusieurs produits et voir les récompenses.
 - **Écran de la borne** : `index.html#borne` (ou `borne.html`). « Bonjour, bienvenue » avec un QR code, pesée, puis produit identifié.
 
 ## Démonstration
