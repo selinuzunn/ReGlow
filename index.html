@@ -142,6 +142,9 @@ button, label[for] { cursor: pointer; -webkit-tap-highlight-color: transparent; 
 .rw li:not(.on) b { color: var(--muted); }
 /* ===== borne de démonstration sur téléphone (#simulation) ===== */
 .ks { position: absolute; inset: 0; z-index: 12; display: flex; flex-direction: column; color: #2a171d; font-family: var(--font-body); background: #1b1215; padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom)); }
+/* la borne reste claire, même si le téléphone est en mode sombre */
+.ks { --ink: #2a171d; --muted: #6b5860; --line: #eedde2; --card: #ffffff; --wine: #7a2337; --wine-ink: #ffffff; --soft: #fbf1f3; --mauve: #7e5266; --hero: #3b1622; --hero-ink: #fbf1f3; color-scheme: light; }
+.ks .btn.ghost { background: #fff; color: #7a2337; border: 1.5px solid #7a2337; }
 .ks-in { flex: 1; min-height: 0; display: flex; flex-direction: column; border-radius: 22px; overflow: hidden; box-shadow: 0 0 0 6px #0d0809;
   background: radial-gradient(420px 360px at 0% 100%, #fbf1f3 0%, rgba(251,241,243,0) 70%), radial-gradient(420px 360px at 100% 0%, #fbf1f3 0%, rgba(251,241,243,0) 70%), #fff; }
 .ks[hidden] { display: none; }
