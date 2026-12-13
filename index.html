@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>reglow</title>
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
 <meta name="claude:search" content="Application reglow de recyclage de cosmétiques, en deux vues : l'écran de la borne (accueil Bonjour bienvenue avec un QR code, pesée, puis produit identifié) et une application téléphone simple avec onglets Accueil, Déposer et Historique, qui affiche le résidu récupéré en grammes, une balance de pesée et les dépôts avec une icône par produit. Bordeaux, rose poudré et argent sur fond clair, comme une application de fidélité mobile et une borne libre-service.">
 <script>document.documentElement.classList.add(/^#borne$/i.test(location.hash) ? "m-kiosk" : "m-phone");</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -60,7 +62,7 @@ button, label[for] { cursor: pointer; -webkit-tap-highlight-color: transparent; 
 .muted { color: var(--muted); font-size: .9rem; }
 .brandbar { display: flex; align-items: center; justify-content: space-between; }
 .logo { display: flex; align-items: center; gap: 8px; }
-.logo img { width: 34px; height: 34px; display: block; }
+.logo img { width: 34px; height: 34px; display: block; object-fit: contain; }
 .word { font-family: var(--serif); font-weight: 600; font-size: 1.75rem; line-height: 1; }
 .word .re { color: var(--wine); }
 .word .glow { background: linear-gradient(100deg, #6f757d, #c3c7cc 32%, #868c94 58%, #cfd2d6 80%, #7a8089); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -112,10 +114,32 @@ button, label[for] { cursor: pointer; -webkit-tap-highlight-color: transparent; 
 .result .big { font-family: var(--display); font-size: 2.6rem; font-weight: 700; color: var(--wine); line-height: 1; font-variant-numeric: tabular-nums; }
 .note { font-size: .8rem; color: var(--muted); }
 .link { background: none; border: 0; color: var(--wine); text-decoration: underline; text-underline-offset: 3px; padding: 10px 0; min-height: 44px; font-weight: 500; align-self: flex-start; font-size: .85rem; }
-.tabs { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); background: var(--card); padding: 6px 6px max(10px, env(safe-area-inset-bottom)); }
+.tabs { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); background: var(--card); padding: 6px 6px max(10px, env(safe-area-inset-bottom)); }
 .tab { background: none; border: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 4px; min-height: 52px; border-radius: 14px; color: var(--muted); font-size: .75rem; font-weight: 600; }
 .tab svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .tab[aria-selected="true"] { color: var(--wine); background: var(--soft); }
+/* simulateur */
+.lead { color: var(--muted); font-size: .95rem; margin-top: -8px !important; }
+.simrow { display: flex; align-items: center; gap: 16px; margin-top: 12px; }
+.gauge { width: 46px; height: 92px; flex: none; border-radius: 12px 12px 16px 16px; border: 2px solid var(--line); background: var(--soft); position: relative; overflow: hidden; }
+.gauge::before { content: ""; position: absolute; top: -2px; left: 12px; right: 12px; height: 8px; background: var(--silver); border-radius: 0 0 4px 4px; z-index: 1; }
+.gauge i { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(180deg, #e3a3b3, var(--wine)); transition: height .2s var(--ease); }
+.simval b { display: block; font-family: var(--display); font-size: 2.2rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.range { width: 100%; margin: 14px 0 4px; height: 44px; accent-color: var(--wine); }
+.simout { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; margin: 4px 0 14px; }
+.hint { font-size: .8rem; color: var(--muted); margin-top: 2px !important; }
+.bag { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.bag .kv { gap: 8px; }
+.bag .kv > span:first-child { flex: 1; min-width: 0; }
+.rm { flex: none; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--muted); display: grid; place-items: center; padding: 0; }
+.rm svg { width: 16px; height: 16px; }
+.rw { display: flex; flex-direction: column; gap: 12px; margin: 12px 0 0; padding: 0; list-style: none; }
+.rw li { display: flex; gap: 12px; align-items: center; }
+.rw b { display: block; font-weight: 600; font-size: .95rem; }
+.rw-dot { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--line); flex: none; display: grid; place-items: center; }
+.rw-dot svg { width: 16px; height: 16px; }
+.rw li.on .rw-dot { background: var(--wine); border-color: var(--wine); color: var(--wine-ink); }
+.rw li:not(.on) b { color: var(--muted); }
 .toast { position: absolute; left: 16px; right: 16px; bottom: 84px; background: var(--hero); color: var(--hero-ink); padding: 12px 16px; border-radius: 14px; font-size: .9rem; box-shadow: 0 8px 24px rgba(0, 0, 0, .25); z-index: 5; }
 .toast[hidden] { display: none; }
 
@@ -125,7 +149,7 @@ button, label[for] { cursor: pointer; -webkit-tap-highlight-color: transparent; 
 .ov-step { display: flex; flex-direction: column; gap: 14px; }
 .ov-step[hidden] { display: none; }
 .ov-head { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
-.ov-head img { width: 64px; height: 64px; }
+.ov-head img { width: 64px; height: 64px; object-fit: contain; }
 .ov h2 { font-size: 1.8rem; outline: none; }
 .ov .display { font-size: 3rem; }
 .ov .bar { background: var(--line); margin-top: 0; }
@@ -144,7 +168,7 @@ button, label[for] { cursor: pointer; -webkit-tap-highlight-color: transparent; 
   background: radial-gradient(900px 700px at 0% 100%, #fbf1f3 0%, rgba(251,241,243,0) 70%), radial-gradient(900px 700px at 100% 0%, #fbf1f3 0%, rgba(251,241,243,0) 70%), #fff; }
 .k-top { position: absolute; inset: 0 0 auto 0; height: 112px; padding: 0 64px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #eedde2; background: rgba(255,255,255,.9); z-index: 2; }
 .k-brand { display: flex; align-items: center; gap: 14px; }
-.k-brand img { width: 76px; height: 76px; display: block; }
+.k-brand img { width: 76px; height: 76px; display: block; object-fit: contain; }
 .k-word { font-family: var(--font-display); font-weight: 600; font-size: 56px; line-height: 1; }
 .k-word .re { color: #7a2337; }
 .k-word .glow { background: linear-gradient(100deg, #6f757d, #c3c7cc 32%, #868c94 58%, #cfd2d6 80%, #7a8089); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -166,7 +190,7 @@ button, label[for] { cursor: pointer; -webkit-tap-highlight-color: transparent; 
 .k-weigh { gap: 30px; }
 .k-spin { position: relative; width: 340px; height: 340px; }
 .k-spin svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.k-spin img { position: absolute; inset: 60px; width: 220px; height: 220px; }
+.k-spin img { position: absolute; inset: 60px; width: 220px; height: 220px; object-fit: contain; }
 .k-weigh h2 { font-size: 112px; line-height: 1; }
 .k-chip { display: inline-flex; align-items: center; gap: 14px; font-size: 28px; font-weight: 600; color: #7a2337; background: #fbf1f3; border: 1px solid #eedde2; border-radius: 999px; padding: 14px 30px; margin: 0; }
 .k-chip svg { width: 34px; height: 34px; }
@@ -199,6 +223,7 @@ button, label[for] { cursor: pointer; -webkit-tap-highlight-color: transparent; 
   <main class="screen" id="screen" aria-live="polite"></main>
   <nav class="tabs" role="tablist" aria-label="Navigation">
     <button class="tab" role="tab" id="tab-home" data-tab="home" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</button>
+    <button class="tab" role="tab" id="tab-sim" data-tab="sim" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8.5 7h7M8.5 11.5h1M12 11.5h0M15.5 11.5h0M8.5 15.5h1M12 15.5h0M15.5 15.5h0"/></svg>Simuler</button>
     <button class="tab" role="tab" id="tab-drop" data-tab="drop" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9v6M11 9v6M15 9v6M18 9v6"/></svg>Déposer</button>
     <button class="tab" role="tab" id="tab-history" data-tab="history" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Historique</button>
   </nav>
@@ -207,12 +232,12 @@ button, label[for] { cursor: pointer; -webkit-tap-highlight-color: transparent; 
 
   <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="ovT1" hidden>
     <div class="ov-step" id="ovWeigh">
-      <div class="ov-head"><img src="logo.svg" alt="" width="64" height="64"><h2 id="ovT1" tabindex="-1">Pesée en cours…</h2><p class="muted" id="ovBox">Borne RG-1001</p></div>
+      <div class="ov-head"><img src="logo-mark.png" alt="" width="64" height="64"><h2 id="ovT1" tabindex="-1">Pesée en cours…</h2><p class="muted" id="ovBox">Borne RG-1001</p></div>
       <div class="display"><span id="ovG">0,0</span><small>g de résidu</small></div>
       <div class="bar"><i id="ovBar"></i></div>
     </div>
     <div class="ov-step" id="ovDone" hidden>
-      <div class="ov-head"><img src="logo.svg" alt="" width="64" height="64"><h2 id="ovT2" tabindex="-1">Merci !</h2></div>
+      <div class="ov-head"><img src="logo-mark.png" alt="" width="64" height="64"><h2 id="ovT2" tabindex="-1">Merci !</h2></div>
       <div class="result"><span class="muted">Vous avez gagné</span><div class="big" id="ovPts">+0 pts</div><p id="ovRes"></p></div>
       <div class="card list" id="ovList"></div>
       <button class="btn" id="ovClose" type="button">Voir mon compte</button>
@@ -225,7 +250,7 @@ button, label[for] { cursor: pointer; -webkit-tap-highlight-color: transparent; 
     <div class="k-frame" id="kFrame">
       <div id="kStage" role="application" aria-label="Écran de la borne reglow">
         <header class="k-top">
-          <div class="k-brand"><img src="logo.svg" alt="" width="76" height="76"><span class="k-word" aria-hidden="true"><span class="re">re</span><span class="glow">glow</span></span><span class="sr">reglow</span></div>
+          <div class="k-brand"><img src="logo-mark.png" alt="" width="76" height="76"><span class="k-word" aria-hidden="true"><span class="re">re</span><span class="glow">glow</span></span><span class="sr">reglow</span></div>
           <div class="k-meta"><b id="kClock">--:--</b><span>Borne RG-1001</span></div>
         </header>
         <section class="k-screen k-welcome" id="kWelcome" aria-label="Accueil">
@@ -239,7 +264,7 @@ button, label[for] { cursor: pointer; -webkit-tap-highlight-color: transparent; 
         <section class="k-screen k-weigh" id="kWeigh" aria-label="Pesée" hidden>
           <div class="k-spin">
             <svg viewBox="0 0 340 340" aria-hidden="true"><circle cx="170" cy="170" r="160" fill="none" stroke="#f5e2e7" stroke-width="12"/><circle class="ring" cx="170" cy="170" r="160" fill="none" stroke="#7a2337" stroke-width="12" stroke-linecap="round" stroke-dasharray="250 755"/></svg>
-            <img src="logo.svg" alt="" width="220" height="220">
+            <img src="logo-mark.png" alt="" width="220" height="220">
           </div>
           <h2>Pesée en cours…</h2>
           <p class="k-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>Téléphone connecté</p>
@@ -274,6 +299,9 @@ var ICONS = {
   creme:  '<rect x="9" y="3.5" width="6" height="3.5" rx="1"/><path d="M8 7h8v12a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2z"/>',
   crayon: '<path d="M5 19l1-4L16 5l3 3L9 18z"/><path d="M14 7l3 3"/>',
   check:  '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  gloss:  '<path d="M10.5 3h3v3.5h-3z"/><path d="M9.5 6.5h5l-.5 14a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1z"/>',
+  pot:    '<rect x="5" y="7" width="14" height="4" rx="1.5"/><path d="M6 11h12v7a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z"/>',
+  close:  '<path d="M6 6l12 12M18 6L6 18"/>',
   camera: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 9v6M11 9v6M15 9v6M18 9v6"/>'
 };
 function svgIco(k) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[k] + '</svg>'; }
@@ -297,6 +325,25 @@ var PRODUCTS = {
   "8690001000066": { id: "crayon",  name: "Crayon yeux",                cat: "Crayon",         ic: "crayon",  res: 0.5, pts: 5 }
 };
 var BYID = {}; Object.keys(PRODUCTS).forEach(function (c) { BYID[PRODUCTS[c].id] = c; });
+/* Simulateur : formats standards (1 ml ≈ 1 g), barème et récompenses d'exemple */
+var SIM = [
+  { id: "rouge",   name: "Rouge à lèvres",  ic: "rouge",   size: 3.5, u: "g" },
+  { id: "gloss",   name: "Gloss",           ic: "gloss",   size: 6,   u: "ml" },
+  { id: "mascara", name: "Mascara",         ic: "mascara", size: 8,   u: "ml" },
+  { id: "fdt",     name: "Fond de teint",   ic: "creme",   size: 30,  u: "ml" },
+  { id: "poudre",  name: "Poudre ou blush", ic: "sec",     size: 9,   u: "g" },
+  { id: "crayon",  name: "Crayon",          ic: "crayon",  size: 1.2, u: "g" },
+  { id: "soin",    name: "Crème de soin",   ic: "pot",     size: 50,  u: "ml" }
+];
+var SIMBY = {}; SIM.forEach(function (p) { SIMBY[p.id] = p; });
+var PTS_ITEM = 5, PTS_G = 2;
+function simPts(gr) { return PTS_ITEM + Math.round(gr * PTS_G); }
+var REWARDS = [
+  { pts: 50,  t: "Un échantillon offert" },
+  { pts: 100, t: "−10 % sur votre prochain achat" },
+  { pts: 200, t: "Un bon d’achat de 5 €" },
+  { pts: 400, t: "Un produit format voyage offert" }
+];
 var GOAL_G = 100, MAX_ITEMS = 12, KEY = "reglow_app_v4", DAY = 86400000;
 
 /* ---------- état ---------- */
@@ -318,7 +365,7 @@ function addDeposit(codes, boxName) {
   save();
 }
 
-var ui = { tab: "home", box: null, sel: [], done: null };
+var ui = { tab: "home", box: null, sel: [], done: null, sim: { pid: "fdt", pct: 26, bag: [] } };
 function fmtDate(t) {
   var d = new Date(t), today = new Date();
   if (d.toDateString() === today.toDateString()) return "Aujourd’hui, " + d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
@@ -329,12 +376,14 @@ function fmtDate(t) {
 function vHome() {
   var t = totals(), pct = Math.min(100, Math.round(t.res / GOAL_G * 100));
   var next = t.res >= GOAL_G ? "Bravo, vous avez dépassé 100 g !" : "Encore " + g(GOAL_G - t.res) + " avant 100 g.";
-  return '<div class="brandbar"><div class="logo"><img src="logo.svg" alt="" width="34" height="34"><span class="word" aria-label="reglow"><span class="re">re</span><span class="glow">glow</span></span></div>' +
+  return '<div class="brandbar"><div class="logo"><img src="logo-mark.png" alt="" width="34" height="34"><span class="word" aria-label="reglow"><span class="re">re</span><span class="glow">glow</span></span></div>' +
       (ui.box ? '<span class="tag"><i aria-hidden="true"></i>' + ui.box + '</span>' : '<span class="tag">Démo</span>') + '</div>' +
     '<div class="hero"><span class="label">Résidu récupéré</span><div class="big">' + (Math.round(t.res * 10) / 10).toLocaleString("fr-FR") + '<small>g</small></div>' +
       '<p class="label">' + next + '</p><div class="bar" role="progressbar" aria-label="Progression vers 100 g" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + pct + '%"></i></div></div>' +
-    '<div class="stats"><div class="card stat"><b>' + t.n + '</b><span class="muted">produits déposés</span></div><div class="card stat"><b>' + t.pts + '</b><span class="muted">points</span></div></div>' +
+    '<div class="stats"><div class="card stat"><b>' + t.n + '</b><span class="muted">produits déposés</span></div><div class="card stat"><b>' + t.pts + '</b><span class="muted">Eco Points</span></div></div>' +
     '<button class="btn" data-tab="drop" type="button">Déposer un produit</button>' +
+    '<div class="card row"><div><b>Pas de borne près de vous ?</b><p class="muted">Estimez les Eco Points des produits entamés que vous avez chez vous.</p></div></div>' +
+    '<button class="btn ghost" data-tab="sim" type="button">Simuler mes Eco Points</button>' +
     '<div class="card"><h3>Comment ça marche</h3><ol class="steps"><li>Déposez votre produit dans une borne reglow.</li><li>Scannez le QR code affiché sur l’écran de la borne.</li><li>La borne pèse le résidu : il s’ajoute ici, avec vos points.</li></ol></div>';
 }
 function vDrop() {
@@ -365,14 +414,48 @@ function vDrop() {
 }
 function vHistory() {
   var rows = state.log.map(function (l) {
-    var p = PRODUCTS[l.bc];
+    var p = PRODUCTS[l.bc] || { name: l.name, ic: l.ic };
     return '<li class="card item">' + icon(p.ic) + '<div class="t"><span>' + esc(p.name) + '</span><span class="muted">≈ ' + g(l.res) + ' · ' + fmtDate(l.t) + '</span></div><span class="plus">+' + l.pts + ' pts</span></li>';
   }).join("");
   return '<h1>Historique</h1>' + (rows ? '<ul class="list">' + rows + '</ul>' : '<p class="muted">Aucun dépôt pour le moment.</p>') +
     '<p class="note">Démonstration : produits et quantités d’exemple, enregistrés sur cet appareil.</p><button class="link" id="reset" type="button">Réinitialiser la démonstration</button>';
 }
+function simCur() { var p = SIMBY[ui.sim.pid], gr = p.size * ui.sim.pct / 100; return { p: p, g: gr, pts: simPts(gr) }; }
+function vSim() {
+  var s = ui.sim, c = simCur();
+  var chips = SIM.map(function (p) { return '<button class="chip" type="button" data-sim="' + p.id + '" aria-pressed="' + (p.id === s.pid) + '">' + svgIco(p.ic) + p.name + '</button>'; }).join("");
+  var res = sum(s.bag, function (x) { return x.res; }), pts = sum(s.bag, function (x) { return x.pts; });
+  var bag = s.bag.length
+    ? '<div class="bag">' + s.bag.map(function (x, i) { return '<div class="kv"><span class="with-ico">' + svgIco(x.ic) + x.name + ' · ' + x.pct + ' %</span><span>+' + x.pts + '</span><button class="rm" type="button" data-rm="' + i + '" aria-label="Retirer ' + x.name + '">' + svgIco("close") + '</button></div>'; }).join("") + '</div>'
+    : '<p class="muted" style="margin-top:8px">Ajoutez un ou plusieurs produits pour voir votre total.</p>';
+  var total = s.bag.length
+    ? '<div class="hero"><span class="label">Total estimé</span><div class="big">' + pts + '<small>Eco Points</small></div><p class="label">≈ ' + g(res) + ' de résidu récupéré · ' + s.bag.length + ' produit' + (s.bag.length > 1 ? "s" : "") + '</p></div>' +
+      '<div class="card"><h3>Ce que vous pourriez obtenir</h3><ul class="rw">' + REWARDS.map(function (r) {
+        var on = pts >= r.pts;
+        return '<li' + (on ? ' class="on"' : '') + '><span class="rw-dot" aria-hidden="true">' + (on ? svgIco("check") : '') + '</span><div><b>' + r.t + '</b><span class="muted">' + r.pts + ' Eco Points' + (on ? ' · débloqué' : ' · encore ' + (r.pts - pts)) + '</span></div></li>';
+      }).join("") + '</ul></div>' +
+      '<button class="btn" id="simTry" type="button">Essayer le dépôt en borne</button><button class="link" id="simClear" type="button">Vider la trousse</button>'
+    : '';
+  return '<h1>Simulateur</h1><p class="lead">Combien valent les restes de vos produits ?</p>' +
+    '<div class="card"><h3>1. Votre produit</h3><div class="chips">' + chips + '</div></div>' +
+    '<div class="card"><h3>2. Il en reste environ…</h3>' +
+      '<div class="simrow"><div class="gauge" aria-hidden="true"><i id="simFill" style="height:' + s.pct + '%"></i></div>' +
+      '<div class="simval"><b id="simPct">' + s.pct + ' %</b><span class="muted" id="simOf">d’un format de ' + String(c.p.size).replace(".", ",") + ' ' + c.p.u + '</span></div></div>' +
+      '<input class="range" type="range" id="simRange" min="5" max="90" step="1" value="' + s.pct + '" aria-label="Part de produit restant, en pourcentage">' +
+      '<p class="hint">Repère : jusqu’à 26 % du produit reste dans certains flacons-pompes (Klein et al., 2025).</p>' +
+      '<div class="simout"><div class="kv"><span>Résidu estimé</span><span id="simG">≈ ' + g(c.g) + '</span></div>' +
+      '<div class="kv"><span>Eco Points estimés</span><span class="plus" id="simP">+' + c.pts + '</span></div></div>' +
+      '<button class="btn" id="simAdd" type="button">Ajouter à ma trousse</button></div>' +
+    '<div class="card"><h3>3. Ma trousse</h3>' + bag + '</div>' + total +
+    '<p class="note">Simulation indicative : formats standards, 1 ml ≈ 1 g. Barème d’exemple : ' + PTS_ITEM + ' Eco Points par produit rapporté + ' + PTS_G + ' par gramme de résidu. Récompenses d’exemple, financées par les marques partenaires.</p>';
+}
+function simPaint() {
+  var c = simCur();
+  $("simPct").textContent = ui.sim.pct + " %"; $("simFill").style.height = ui.sim.pct + "%";
+  $("simG").textContent = "≈ " + g(c.g); $("simP").textContent = "+" + c.pts;
+}
 function render() {
-  $("screen").innerHTML = ({ home: vHome, drop: vDrop, history: vHistory })[ui.tab]();
+  $("screen").innerHTML = ({ home: vHome, sim: vSim, drop: vDrop, history: vHistory })[ui.tab]();
   document.querySelectorAll(".tab").forEach(function (b) { var on = b.dataset.tab === ui.tab; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; });
 }
 function go(tab) { ui.tab = tab; if (tab === "drop") ui.done = null; render(); $("screen").scrollTop = 0; }
@@ -389,6 +472,27 @@ document.addEventListener("click", function (e) {
     if (i === -1) { if (ui.sel.length >= MAX_ITEMS) return toast("12 produits maximum par dépôt."); ui.sel.push(c); } else ui.sel.splice(i, 1);
     return render();
   }
+  if (el.dataset.sim) { ui.sim.pid = el.dataset.sim; render(); var b = document.querySelector('[data-sim="' + ui.sim.pid + '"]'); if (b) b.focus(); return; }
+  if (el.id === "simAdd") {
+    if (ui.sim.bag.length >= MAX_ITEMS) return toast("12 produits maximum par dépôt.");
+    var c0 = simCur();
+    ui.sim.bag.push({ id: c0.p.id, name: c0.p.name, ic: c0.p.ic, pct: ui.sim.pct, res: Math.round(c0.g * 10) / 10, pts: c0.pts });
+    render(); return toast(c0.p.name + " ajouté à la trousse.");
+  }
+  if (el.dataset.rm) { ui.sim.bag.splice(+el.dataset.rm, 1); return render(); }
+  if (el.id === "simClear") { ui.sim.bag = []; return render(); }
+  if (el.id === "simTry") {
+    var items = ui.sim.bag.slice(); if (!items.length) return;
+    return weighOverlay({
+      box: "Simulation sur téléphone", res: sum(items, function (x) { return x.res; }), pts: sum(items, function (x) { return x.pts; }),
+      list: items.map(function (x) { return '<div class="kv"><span class="with-ico">' + svgIco(x.ic) + x.name + '</span><span>≈ ' + g(x.res) + '</span></div>'; }).join(""),
+      save: function () {
+        var now = Date.now();
+        items.forEach(function (x, i) { state.log.unshift({ t: now + i, bc: null, name: x.name, ic: x.ic, res: x.res, pts: x.pts, box: "Simulation" }); });
+        save(); ui.sim.bag = [];
+      }
+    });
+  }
   if (el.id === "again") { ui.done = null; return render(); }
   if (el.id === "validate") {
     if (!ui.box || !ui.sel.length) return;
@@ -399,10 +503,14 @@ document.addEventListener("click", function (e) {
   }
   if (el.id === "reset") { state = seed(); save(); ui.sel = []; ui.done = null; render(); return toast("Démonstration réinitialisée."); }
 });
+document.addEventListener("input", function (e) {
+  if (KIOSK || e.target.id !== "simRange") return;
+  ui.sim.pct = +e.target.value; simPaint();
+});
 document.querySelector(".tabs").addEventListener("keydown", function (e) {
-  var order = ["home", "drop", "history"], i = order.indexOf(ui.tab);
+  var order = ["home", "sim", "drop", "history"], i = order.indexOf(ui.tab);
   var n = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!n) return;
-  go(order[(i + n + 3) % 3]); $("tab-" + ui.tab).focus();
+  go(order[(i + n + 4) % 4]); $("tab-" + ui.tab).focus();
 });
 $("shot").addEventListener("change", function () {
   var f = this.files && this.files[0]; this.value = "";
@@ -427,42 +535,52 @@ function setPres(p) {
 }
 function normCode(s) { var m = String(s).toUpperCase().replace(/[^A-Z0-9]/g, "").match(/^RG(\d{4})$/); return m ? "RG-" + m[1] : null; }
 
-/* dépôt reçu de la borne : pesée, puis résultat */
-function startDeposit(c, s, codes) {
-  ui.box = c; render();
-  var key = "d" + s;
-  if (state.used.indexOf(key) !== -1) return toast("Ce dépôt a déjà été ajouté à votre compte.");
-  var res = sum(codes, function (cc) { return PRODUCTS[cc].res; }), pts = sum(codes, function (cc) { return PRODUCTS[cc].pts; });
+/* pesée animée, puis résultat (dépôt reçu de la borne ou simulation) */
+function weighOverlay(o) {
   $("ov").hidden = false; $("ovWeigh").hidden = false; $("ovDone").hidden = true; $("ov").setAttribute("aria-labelledby", "ovT1");
-  $("ovBox").textContent = "Borne " + c;
+  $("ovBox").textContent = o.box;
   $("ovT1").focus();
-  setPres({ s: s, st: "pesee" });
   var dur = REDUCE ? 1000 : 3400, t0 = performance.now();
   (function step(now) {
     var k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-    $("ovG").textContent = (Math.round(res * e * 10) / 10).toLocaleString("fr-FR", { minimumFractionDigits: 1 });
+    $("ovG").textContent = (Math.round(o.res * e * 10) / 10).toLocaleString("fr-FR", { minimumFractionDigits: 1 });
     $("ovBar").style.width = Math.round(k * 100) + "%";
     if (k < 1) requestAnimationFrame(step);
   })(t0);
   setTimeout(function () {
-    if (state.used.indexOf(key) === -1) { state.used.push(key); addDeposit(codes, BOXES[c]); }
-    $("ovPts").textContent = "+" + pts + " pts";
-    $("ovRes").textContent = "≈ " + g(res) + " de résidu récupéré";
-    $("ovList").innerHTML = codes.map(function (cc) { var p = PRODUCTS[cc]; return '<div class="kv"><span class="with-ico">' + svgIco(p.ic) + p.name + '</span><span>≈ ' + g(p.res) + '</span></div>'; }).join("");
+    o.save();
+    $("ovPts").textContent = "+" + o.pts + " Eco Points";
+    $("ovRes").textContent = "≈ " + g(o.res) + " de résidu récupéré";
+    $("ovList").innerHTML = o.list;
     $("ovWeigh").hidden = true; $("ovDone").hidden = false; $("ov").setAttribute("aria-labelledby", "ovT2");
     $("ovClose").focus();
-    setPres({ s: s, st: "fait" });
+    if (o.after) o.after();
     render();
   }, dur);
+}
+function startDeposit(c, s, codes) {
+  ui.box = c; render();
+  var key = "d" + s;
+  if (state.used.indexOf(key) !== -1) return toast("Ce dépôt a déjà été ajouté à votre compte.");
+  setPres({ s: s, st: "pesee" });
+  weighOverlay({
+    box: "Borne " + c,
+    res: sum(codes, function (cc) { return PRODUCTS[cc].res; }), pts: sum(codes, function (cc) { return PRODUCTS[cc].pts; }),
+    list: codes.map(function (cc) { var p = PRODUCTS[cc]; return '<div class="kv"><span class="with-ico">' + svgIco(p.ic) + p.name + '</span><span>≈ ' + g(p.res) + '</span></div>'; }).join(""),
+    save: function () { if (state.used.indexOf(key) === -1) { state.used.push(key); addDeposit(codes, BOXES[c]); } },
+    after: function () { setPres({ s: s, st: "fait" }); }
+  });
 }
 $("ovClose").addEventListener("click", function () { $("ov").hidden = true; go("home"); });
 
 /* liens d'entrée :
    #depot-rg1001-<session>-<ids>  QR affiché par la borne : dépôt pesé, crédité une seule fois
    #kutu-rg1001                   QR imprimé : connecte la borne
-   #kutu-rg1001-mascara           QR de démonstration imprimé : dépôt d'un mascara */
+   #kutu-rg1001-mascara           QR de démonstration imprimé : dépôt d'un mascara
+   #simulation                    QR de la présentation : ouvre le simulateur */
 function fromHash() {
   var h = location.hash, m, c;
+  if (/^#simul(ation|ateur)?$/i.test(h)) { ui.tab = "sim"; return render(); }
   if ((m = h.match(/^#depot-(rg\d{4})-([a-z0-9]{4,10})((?:-[a-z]+)+)$/i))) {
     c = normCode(m[1]); if (!c || !BOXES[c]) return;
     var codes = m[3].slice(1).split("-").map(function (id) { return BYID[id.toLowerCase()]; }).filter(Boolean).slice(0, MAX_ITEMS);
