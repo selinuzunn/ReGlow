@@ -141,10 +141,17 @@ button, label[for] { cursor: pointer; -webkit-tap-highlight-color: transparent; 
 .rw li.on .rw-dot { background: var(--wine); border-color: var(--wine); color: var(--wine-ink); }
 .rw li:not(.on) b { color: var(--muted); }
 /* ===== borne de démonstration sur téléphone (#simulation) ===== */
-.ks { position: absolute; inset: 0; z-index: 12; display: flex; flex-direction: column; color: #2a171d; font-family: var(--font-body);
+.ks { position: absolute; inset: 0; z-index: 12; display: flex; flex-direction: column; color: #2a171d; font-family: var(--font-body); background: #1b1215; padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom)); }
+.ks-in { flex: 1; min-height: 0; display: flex; flex-direction: column; border-radius: 22px; overflow: hidden; box-shadow: 0 0 0 6px #0d0809;
   background: radial-gradient(420px 360px at 0% 100%, #fbf1f3 0%, rgba(251,241,243,0) 70%), radial-gradient(420px 360px at 100% 0%, #fbf1f3 0%, rgba(251,241,243,0) 70%), #fff; }
 .ks[hidden] { display: none; }
-.ks-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: max(14px, env(safe-area-inset-top)) 16px 12px; border-bottom: 1px solid #eedde2; background: rgba(255,255,255,.9); }
+.ks-welcome h1 { font-size: 4.2rem; letter-spacing: -.01em; }
+.ks-launch { margin-top: 10px; width: 100%; max-width: 330px; background: #fff; border: 1px solid #eedde2; border-radius: 32px; padding: 26px 22px 20px; box-shadow: 0 2px 4px rgba(92,24,40,.05), 0 24px 60px rgba(92,24,40,.12); display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.ks-launch img { width: 120px; height: 120px; object-fit: contain; }
+.ks-launch .btn { min-height: 58px; font-size: 1.05rem; }
+.ks-cap { display: flex; align-items: center; gap: 8px; font-size: .9rem; font-weight: 600; color: #7a2337; margin: 0; }
+.ks-cap svg { width: 20px; height: 20px; }
+.ks-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border-bottom: 1px solid #eedde2; background: rgba(255,255,255,.9); }
 .ks-brand { display: flex; align-items: center; gap: 8px; }
 .ks-brand img { width: 36px; height: 36px; object-fit: contain; display: block; }
 .ks-brand .k-word { font-size: 30px; }
@@ -153,7 +160,7 @@ button, label[for] { cursor: pointer; -webkit-tap-highlight-color: transparent; 
 .ks-x { width: 40px; height: 40px; border-radius: 50%; border: 1px solid #eedde2; background: #fff; color: #6b5860; display: grid; place-items: center; padding: 0; flex: none; }
 .ks-x svg { width: 18px; height: 18px; }
 .ks-body { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
-.ks-step { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px; padding: 24px 20px max(24px, env(safe-area-inset-bottom)); }
+.ks-step { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px; padding: 24px 18px; }
 .ks-step[hidden] { display: none; }
 .ks-step.top { justify-content: flex-start; }
 .ks h1, .ks h2 { font-family: var(--font-display); font-weight: 600; margin: 0; line-height: 1; color: #2a171d; text-wrap: balance; }
@@ -165,7 +172,7 @@ button, label[for] { cursor: pointer; -webkit-tap-highlight-color: transparent; 
 .ks-card { width: 100%; max-width: 380px; background: #fff; border: 1px solid #eedde2; border-radius: 24px; padding: 16px; box-shadow: 0 2px 4px rgba(92,24,40,.05), 0 16px 40px rgba(92,24,40,.10); text-align: left; }
 .ks-card h3 { font-size: .78rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #7e5266; margin: 0; }
 .ks-prods { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-.ks-prods .chip { justify-content: flex-start; border-radius: 14px; padding: 0 10px; font-size: .85rem; color: #2a171d; background: #fff; border-color: #eedde2; }
+.ks-prods .chip { justify-content: flex-start; text-align: left; line-height: 1.15; gap: 6px; border-radius: 14px; padding: 0 8px; font-size: .8rem; color: #2a171d; background: #fff; border-color: #eedde2; }
 .ks-prods .chip[aria-pressed="true"] { background: #3b1622; color: #fbf1f3; border-color: #3b1622; }
 .ks .simrow { margin-top: 10px; }
 .ks .gauge { border-color: #eedde2; background: #fbf1f3; }
@@ -281,15 +288,20 @@ button, label[for] { cursor: pointer; -webkit-tap-highlight-color: transparent; 
   <input id="shot" class="sr" type="file" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
 
   <div class="ks" id="ks" role="dialog" aria-modal="true" aria-label="Borne reglow de démonstration" hidden>
+   <div class="ks-in">
     <div class="ks-top">
       <div class="ks-brand"><img src="logo-mark.png" alt="" width="36" height="36"><span class="k-word" aria-hidden="true"><span class="re">re</span><span class="glow">glow</span></span><span class="sr">reglow</span></div>
-      <div class="row" style="gap:10px"><div class="ks-meta"><b id="ksClock">--:--</b>Borne de démonstration</div><button class="ks-x" id="ksClose" type="button" aria-label="Quitter la borne"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="row" style="gap:10px"><div class="ks-meta"><b id="ksClock">--:--</b>Borne RG-1001</div><button class="ks-x" id="ksClose" type="button" aria-label="Quitter la borne"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     </div>
     <div class="ks-body">
-      <section class="ks-step" id="ksWelcome">
+      <section class="ks-step ks-welcome" id="ksWelcome">
         <h1><em>Bonjour,</em> bienvenue.</h1>
-        <p class="ks-sub">Vous êtes devant une borne reglow. Déposez virtuellement un produit entamé : la borne le pèse et vous gagnez des Eco Points.</p>
-        <button class="btn" id="ksStart" type="button">Commencer</button>
+        <p class="ks-sub">Déposez votre produit, puis lancez la simulation.</p>
+        <div class="ks-launch">
+          <img src="logo-mark.png" alt="" width="120" height="120">
+          <button class="btn" id="ksStart" type="button">Lancer la simulation</button>
+          <p class="ks-cap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>Simulation sur votre téléphone</p>
+        </div>
       </section>
       <section class="ks-step top" id="ksForm" hidden>
         <h2>Quel produit <em>déposez-vous</em> ?</h2>
@@ -315,6 +327,7 @@ button, label[for] { cursor: pointer; -webkit-tap-highlight-color: transparent; 
         <button class="btn ghost" id="ksAccount" type="button">Voir mon compte reglow</button>
       </section>
     </div>
+   </div>
   </div>
   <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="ovT1" hidden>
     <div class="ov-step" id="ovWeigh">
