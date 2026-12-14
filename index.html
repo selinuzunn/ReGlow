@@ -208,6 +208,9 @@ button, label[for] { cursor: pointer; -webkit-tap-highlight-color: transparent; 
 .ov[hidden] { display: none; }
 .ov-step { display: flex; flex-direction: column; gap: 14px; }
 .ov-step[hidden] { display: none; }
+.ov-ask, .ks-ask { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; width: 100%; }
+.ov-ask[hidden], .ks-ask[hidden] { display: none; }
+.ov-askp { font-family: var(--display); font-size: 1.6rem; font-weight: 700; color: var(--wine); margin: 0; }
 .ov-head { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
 .ov-head img { width: 64px; height: 64px; object-fit: contain; }
 .ov h2 { font-size: 1.8rem; outline: none; }
@@ -319,6 +322,11 @@ button, label[for] { cursor: pointer; -webkit-tap-highlight-color: transparent; 
         <div class="ks-spin"><svg viewBox="0 0 340 340" aria-hidden="true"><circle cx="170" cy="170" r="160" fill="none" stroke="#f5e2e7" stroke-width="14"/><circle class="ring" cx="170" cy="170" r="160" fill="none" stroke="#7a2337" stroke-width="14" stroke-linecap="round" stroke-dasharray="250 755"/></svg><img src="logo-mark.png" alt="" width="130" height="130"></div>
         <h2 id="ksT3" tabindex="-1">Pesée en cours…</h2>
         <div class="ks-g"><span id="ksG">0,0</span><small>g de résidu</small></div>
+        <div class="ks-ask" id="ksAsk" hidden>
+          <div class="ks-est" id="ksAskEst"></div>
+          <button class="btn" id="ksAccept" type="button">Accepter</button>
+          <button class="btn ghost" id="ksRefuse" type="button">Refuser</button>
+        </div>
       </section>
       <section class="ks-step" id="ksDone" hidden>
         <svg viewBox="-14 -14 28 28" width="56" height="56" aria-hidden="true"><path d="M0-13Q0 0 13 0Q0 0 0 13Q0 0-13 0Q0 0 0-13Z" fill="#a8adb4"/></svg>
@@ -337,6 +345,11 @@ button, label[for] { cursor: pointer; -webkit-tap-highlight-color: transparent; 
       <div class="ov-head"><img src="logo-mark.png" alt="" width="64" height="64"><h2 id="ovT1" tabindex="-1">Pesée en cours…</h2><p class="muted" id="ovBox">Borne RG-1001</p></div>
       <div class="display"><span id="ovG">0,0</span><small>g de résidu</small></div>
       <div class="bar"><i id="ovBar"></i></div>
+      <div class="ov-ask" id="ovAsk" hidden>
+        <p class="ov-askp" id="ovAskP"></p>
+        <button class="btn" id="ovAccept" type="button">Accepter</button>
+        <button class="btn ghost" id="ovRefuse" type="button">Refuser</button>
+      </div>
     </div>
     <div class="ov-step" id="ovDone" hidden>
       <div class="ov-head"><img src="logo-mark.png" alt="" width="64" height="64"><h2 id="ovT2" tabindex="-1">Merci !</h2></div>
@@ -644,19 +657,28 @@ function ksOpen() {
 function ksClose(tab) { $("ks").hidden = true; clearInterval(ks.clock); if (/^#simul/i.test(location.hash)) history.replaceState(null, "", location.pathname + location.search); go(tab || "home"); }
 function ksWeigh() {
   var c = ksCur();
+  $("ksT3").textContent = "Pesée en cours…"; $("ksAsk").hidden = true;
   ksShow("ksScale"); $("ksT3").focus();
-  var dur = REDUCE ? 1000 : 10000, t0 = performance.now();
+  var dur = REDUCE ? 1000 : 15000, t0 = performance.now(), fin = false;
   (function step(now) {
+    if (fin) return;
     var k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
     $("ksG").textContent = (Math.round(c.g * e * 10) / 10).toLocaleString("fr-FR", { minimumFractionDigits: 1 });
     if (k < 1 && !$("ks").hidden) requestAnimationFrame(step);
   })(t0);
   setTimeout(function () {
     if ($("ks").hidden) return;
+    fin = true; $("ksT3").textContent = "Pesée terminée";
+    $("ksG").textContent = (Math.round(c.g * 10) / 10).toLocaleString("fr-FR", { minimumFractionDigits: 1 });
+    $("ksAskEst").innerHTML = '<span class="ks-pill">≈ ' + g(c.g) + '</span><span class="ks-pill">+' + c.pts + ' Eco Points</span>';
+    $("ksAsk").hidden = false; $("ksAccept").focus();
+    $("ksRefuse").onclick = function () { ksShow("ksWelcome"); $("ksStart").focus(); };
+    $("ksAccept").onclick = function () {
     state.log.unshift({ t: Date.now(), bc: null, name: c.p.name, ic: c.p.ic, res: c.g, pts: c.pts, box: "Borne de démonstration" }); save();
     $("ksProd").innerHTML = '<span class="k-ico">' + svgIco(c.p.ic) + '</span><div><p>Produit identifié</p><b>' + c.p.name + '</b><div class="ks-est"><span class="ks-pill">≈ ' + g(c.g) + '</span><span class="ks-pill">+' + c.pts + ' Eco Points</span></div></div>';
     $("ksTotal").innerHTML = "Votre total : <b>" + totals().pts + " Eco Points</b>";
     ksShow("ksDone"); $("ksT4").focus(); render();
+    };
   }, dur);
 }
 $("ksStart").addEventListener("click", function () { ksShow("ksForm"); });
@@ -680,15 +702,26 @@ function normCode(s) { var m = String(s).toUpperCase().replace(/[^A-Z0-9]/g, "")
 function weighOverlay(o) {
   $("ov").hidden = false; $("ovWeigh").hidden = false; $("ovDone").hidden = true; $("ov").setAttribute("aria-labelledby", "ovT1");
   $("ovBox").textContent = o.box;
+  $("ovT1").textContent = "Pesée en cours…"; $("ovAsk").hidden = true;
   $("ovT1").focus();
-  var dur = REDUCE ? 1000 : 10000, t0 = performance.now();
+  var dur = REDUCE ? 1000 : 15000, t0 = performance.now(), fin = false;
   (function step(now) {
+    if (fin) return;
     var k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
     $("ovG").textContent = (Math.round(o.res * e * 10) / 10).toLocaleString("fr-FR", { minimumFractionDigits: 1 });
     $("ovBar").style.width = Math.round(k * 100) + "%";
     if (k < 1) requestAnimationFrame(step);
   })(t0);
   setTimeout(function () {
+    fin = true; $("ovT1").textContent = "Pesée terminée";
+    $("ovG").textContent = (Math.round(o.res * 10) / 10).toLocaleString("fr-FR", { minimumFractionDigits: 1 }); $("ovBar").style.width = "100%";
+    $("ovAskP").textContent = "+" + o.pts + " Eco Points";
+    $("ovAsk").hidden = false; $("ovAccept").focus();
+    $("ovRefuse").onclick = function () {
+      if (o.refuse) o.refuse();
+      $("ov").hidden = true; go("home"); toast("Dépôt refusé : aucun point ajouté.");
+    };
+    $("ovAccept").onclick = function () {
     o.save();
     $("ovPts").textContent = "+" + o.pts + " Eco Points";
     $("ovRes").textContent = "≈ " + g(o.res) + " de résidu récupéré";
@@ -697,6 +730,7 @@ function weighOverlay(o) {
     $("ovClose").focus();
     if (o.after) o.after();
     render();
+    };
   }, dur);
 }
 function startDeposit(c, s, codes) {
@@ -709,7 +743,8 @@ function startDeposit(c, s, codes) {
     res: sum(codes, function (cc) { return PRODUCTS[cc].res; }), pts: sum(codes, function (cc) { return PRODUCTS[cc].pts; }),
     list: codes.map(function (cc) { var p = PRODUCTS[cc]; return '<div class="kv"><span class="with-ico">' + svgIco(p.ic) + p.name + '</span><span>≈ ' + g(p.res) + '</span></div>'; }).join(""),
     save: function () { if (state.used.indexOf(key) === -1) { state.used.push(key); addDeposit(codes, BOXES[c]); } },
-    after: function () { setPres({ s: s, st: "fait" }); }
+    after: function () { setPres({ s: s, st: "fait" }); },
+    refuse: function () { if (state.used.indexOf(key) === -1) { state.used.push(key); save(); } setPres({ s: s, st: "refus" }); }
   });
 }
 $("ovClose").addEventListener("click", function () { $("ov").hidden = true; go("home"); });
@@ -795,13 +830,13 @@ if (KIOSK) (function () {
       if (!d || (d.event && d.event !== "message")) return;
       try { q = JSON.parse(d.message); } catch (e) { return; }
       if (!q || q.s !== session) return;
-      if (q.st === "pesee") phoneScan(); else if (q.st === "fait") phoneDone();
+      if (q.st === "pesee") phoneScan(); else if (q.st === "fait") phoneDone(); else if (q.st === "refus" && !handled) home();
     };
   }
   function home() { clr("w"); clr("d"); clr("s"); newSession(); go("welcome"); }
   function phoneScan() {
     if (screen !== "welcome" || handled) return;
-    go("weigh"); clr("w"); T.w = setTimeout(phoneDone, 20000);
+    go("weigh"); clr("w"); T.w = setTimeout(home, 120000);
   }
   function phoneDone() {
     if (handled) return;
@@ -829,7 +864,7 @@ if (KIOSK) (function () {
         if (p.sameTab) return;
         var q = p.presence && p.presence.reglow;
         if (!q || typeof q !== "object" || q.s !== session) return;
-        if (q.st === "pesee") phoneScan(); else if (q.st === "fait") phoneDone();
+        if (q.st === "pesee") phoneScan(); else if (q.st === "fait") phoneDone(); else if (q.st === "refus" && !handled) home();
       });
     }, function () { kLive("off"); });
   };
