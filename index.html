@@ -328,7 +328,7 @@ button, label[for] { cursor: pointer; -webkit-tap-highlight-color: transparent; 
       <section class="ks-step" id="ksScale" hidden>
         <div class="ks-spin"><svg viewBox="0 0 340 340" aria-hidden="true"><circle cx="170" cy="170" r="160" fill="none" stroke="#f5e2e7" stroke-width="14"/><circle class="ring" cx="170" cy="170" r="160" fill="none" stroke="#7a2337" stroke-width="14" stroke-linecap="round" stroke-dasharray="250 755"/></svg><img src="logo-mark.png" alt="" width="130" height="130"></div>
         <h2 id="ksT3" tabindex="-1">Pesée en cours…</h2>
-        <div class="ks-g"><span id="ksG">0,0</span><small>g de résidu</small></div>
+        <div class="ks-g"><span id="ksG">…</span><small>g de résidu</small></div>
         <div class="ks-ask" id="ksAsk" hidden>
           <div class="ks-est" id="ksAskEst"></div>
           <button class="btn" id="ksAccept" type="button">Accepter</button>
@@ -350,7 +350,7 @@ button, label[for] { cursor: pointer; -webkit-tap-highlight-color: transparent; 
   <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="ovT1" hidden>
     <div class="ov-step" id="ovWeigh">
       <div class="ov-head"><img src="logo-mark.png" alt="" width="64" height="64"><h2 id="ovT1" tabindex="-1">Pesée en cours…</h2><p class="muted" id="ovBox">Borne RG-1001</p></div>
-      <div class="display"><span id="ovG">0,0</span><small>g de résidu</small></div>
+      <div class="display"><span id="ovG">…</span><small>g de résidu</small></div>
       <div class="bar"><i id="ovBar"></i></div>
       <div class="ov-ask" id="ovAsk" hidden>
         <p class="ov-askp" id="ovAskP"></p>
@@ -448,7 +448,7 @@ var BOXES = {
   "RG-1003": "Borne d’exemple 3, centre de distribution"
 };
 var PRODUCTS = {
-  "8690001000011": { id: "rouge",   name: "Rouge à lèvres mat",         cat: "Rouge à lèvres", ic: "rouge",   res: 2,   pts: 10 },
+  "8690001000011": { id: "rouge",   name: "Rouge à lèvres mat",         cat: "Rouge à lèvres", ic: "rouge",   res: 2.3, pts: 10 },
   "8690001000028": { id: "mascara", name: "Mascara volume",             cat: "Mascara",        ic: "mascara", res: 4,   pts: 10 },
   "8690001000035": { id: "blush",   name: "Blush",                      cat: "Produit sec",    ic: "sec",     res: 3,   pts: 15 },
   "8690001000042": { id: "poudre",  name: "Poudre compacte",            cat: "Produit sec",    ic: "sec",     res: 5,   pts: 15 },
@@ -673,13 +673,12 @@ function ksOpen() {
 function ksClose(tab) { $("ks").hidden = true; clearInterval(ks.clock); if (/^#simul/i.test(location.hash)) history.replaceState(null, "", location.pathname + location.search); go(tab || "home"); }
 function ksWeigh() {
   var c = ksCur();
-  $("ksT3").textContent = "Pesée en cours…"; $("ksAsk").hidden = true;
+  $("ksT3").textContent = "Pesée en cours…"; $("ksG").textContent = "…"; $("ksAsk").hidden = true;
   ksShow("ksScale"); $("ksT3").focus();
   var dur = REDUCE ? 1000 : 15000, t0 = performance.now(), fin = false;
   (function step(now) {
     if (fin) return;
     var k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-    $("ksG").textContent = (Math.round(c.g * e * 10) / 10).toLocaleString("fr-FR", { minimumFractionDigits: 1 });
     if (k < 1 && !$("ks").hidden) requestAnimationFrame(step);
   })(t0);
   setTimeout(function () {
@@ -718,14 +717,13 @@ function normCode(s) { var m = String(s).toUpperCase().replace(/[^A-Z0-9]/g, "")
 function weighOverlay(o) {
   $("ov").hidden = false; $("ovWeigh").hidden = false; $("ovDone").hidden = true; $("ov").setAttribute("aria-labelledby", "ovT1");
   $("ovBox").textContent = o.box;
-  $("ovT1").textContent = "Pesée en cours…"; $("ovAsk").hidden = true;
+  $("ovT1").textContent = "Pesée en cours…"; $("ovG").textContent = "…"; $("ovAsk").hidden = true;
   $("ovAccept").hidden = true; $("ovRefuse").hidden = true; $("ovWait").hidden = false;
   $("ovT1").focus();
   var dur = REDUCE ? 1000 : 15000, t0 = performance.now(), fin = false, ready = false, pending = null, over = false, fb = null;
   (function step(now) {
     if (fin) return;
     var k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-    $("ovG").textContent = (Math.round(o.res * e * 10) / 10).toLocaleString("fr-FR", { minimumFractionDigits: 1 });
     $("ovBar").style.width = Math.round(k * 100) + "%";
     if (k < 1) requestAnimationFrame(step);
   })(t0);
