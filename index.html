@@ -6,7 +6,7 @@
 <title>reglow</title>
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
-<meta name="claude:search" content="Application reglow de recyclage de cosmétiques, en deux vues : l'écran de la borne (accueil Bonjour bienvenue avec un QR code, pesée, puis produit identifié) et une application téléphone simple avec onglets Accueil, Déposer et Historique, qui affiche le résidu récupéré en grammes, une balance de pesée et les dépôts avec une icône par produit. Bordeaux, rose poudré et argent sur fond clair, comme une application de fidélité mobile et une borne libre-service.">
+<meta name="claude:search" content="Application reglow de recyclage de cosmétiques, en deux vues : l'écran de la borne (accueil Bonjour bienvenue avec un QR code, pesée, puis produit identifié) et une application téléphone simple avec onglets Accueil, Simuler et Historique, qui affiche le résidu récupéré en grammes, une balance de pesée et les dépôts avec une icône par produit. Bordeaux, rose poudré et argent sur fond clair, comme une application de fidélité mobile et une borne libre-service.">
 <script>document.documentElement.classList.add(/^#borne$/i.test(location.hash) ? "m-kiosk" : "m-phone");</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -171,6 +171,7 @@ button, label[for] { cursor: pointer; -webkit-tap-highlight-color: transparent; 
 .ks h2 { font-size: 2.5rem; }
 .ks em { font-style: italic; color: #7a2337; }
 .ks-sub { font-size: 1rem; color: #6b5860; margin: 0; max-width: 30ch; }
+.ks-note { font-size: .85rem; color: #7e5266; margin: 0; max-width: 34ch; }
 .ks .btn { max-width: 360px; }
 .ks-card { width: 100%; max-width: 380px; background: #fff; border: 1px solid #eedde2; border-radius: 24px; padding: 16px; box-shadow: 0 2px 4px rgba(92,24,40,.05), 0 16px 40px rgba(92,24,40,.10); text-align: left; }
 .ks-card h3 { font-size: .78rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #7e5266; margin: 0; }
@@ -243,6 +244,7 @@ button, label[for] { cursor: pointer; -webkit-tap-highlight-color: transparent; 
 .k-screen h1, .k-screen h2, .k-screen h3 { font-family: var(--font-display); font-weight: 600; margin: 0; color: #2a171d; }
 .k-screen em { font-style: italic; color: #7a2337; }
 .k-sub { font-size: 36px; color: #6b5860; margin: 0; }
+.k-note { font-size: 26px; font-weight: 500; color: #7e5266; margin: 10px 0 0; }
 .k-welcome { gap: 22px; padding-bottom: 30px; }
 .k-welcome h1 { font-size: 156px; line-height: 1; letter-spacing: -.01em; }
 .k-qrcard { margin-top: 34px; background: #fff; border: 1px solid #eedde2; border-radius: 44px; padding: 34px 34px 26px; box-shadow: 0 2px 4px rgba(92,24,40,.05), 0 24px 60px rgba(92,24,40,.12); display: flex; flex-direction: column; align-items: center; gap: 18px; }
@@ -310,6 +312,7 @@ button, label[for] { cursor: pointer; -webkit-tap-highlight-color: transparent; 
       <section class="ks-step ks-welcome" id="ksWelcome">
         <h1><em>Bonjour,</em> bienvenue.</h1>
         <p class="ks-sub">Déposez votre produit, puis lancez la simulation.</p>
+        <p class="ks-note">reglow collecte, une marque partenaire transforme : en peinture, pas en cosmétique.</p>
         <div class="ks-launch">
           <img src="logo-mark.png" alt="" width="120" height="120">
           <button class="btn" id="ksStart" type="button">Lancer la simulation</button>
@@ -339,6 +342,7 @@ button, label[for] { cursor: pointer; -webkit-tap-highlight-color: transparent; 
         <svg viewBox="-14 -14 28 28" width="56" height="56" aria-hidden="true"><path d="M0-13Q0 0 13 0Q0 0 0 13Q0 0-13 0Q0 0 0-13Z" fill="#a8adb4"/></svg>
         <h2 id="ksT4" tabindex="-1">Dépôt <em>accepté</em> !</h2>
         <p class="ks-sub">Ajouté à votre compte reglow.</p>
+        <p class="ks-note">Votre produit part chez une marque partenaire (R&amp;D), qui le transforme en peinture, pas en nouveau cosmétique.</p>
         <div class="ks-card ks-prod" id="ksProd"></div>
         <p class="ks-total" id="ksTotal"></p>
         <button class="btn" id="ksAccount" type="button">Retour à l’accueil</button>
@@ -379,6 +383,7 @@ button, label[for] { cursor: pointer; -webkit-tap-highlight-color: transparent; 
         <section class="k-screen k-welcome" id="kWelcome" aria-label="Accueil">
           <h1><em>Bonjour,</em> bienvenue.</h1>
           <p class="k-sub">Déposez votre produit, puis scannez ce QR code.</p>
+          <p class="k-note">reglow collecte, une marque partenaire transforme : en peinture, pas en cosmétique.</p>
           <div class="k-qrcard">
             <div class="k-qr" id="kQr" role="img" aria-label="QR code à scanner avec votre téléphone"></div>
             <p class="k-cap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>Scannez avec votre téléphone</p>
@@ -507,6 +512,7 @@ function vHome() {
     '<div class="hero"><span class="label">Résidu récupéré</span><div class="big">' + (Math.round(t.res * 10) / 10).toLocaleString("fr-FR") + '<small>g</small></div>' +
       '<p class="label">' + next + '</p><div class="bar" role="progressbar" aria-label="Progression vers 100 g" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + pct + '%"></i></div></div>' +
     '<div class="stats"><div class="card stat"><b>' + t.n + '</b><span class="muted">produits déposés</span></div><div class="card stat"><b>' + t.pts + '</b><span class="muted">Eco Points</span></div></div>' +
+    '<div class="card"><h3>Que devient votre produit ?</h3><ol class="steps"><li>Vous déposez votre produit dans une borne reglow.</li><li>reglow le collecte : nous sommes l’intermédiaire.</li><li>Nous l’envoyons au service R&amp;D d’une marque partenaire.</li><li><span>Le résidu devient de la peinture ou des pigments, <b>pas un nouveau cosmétique</b>.</span></li></ol></div>' +
     '<div class="card row"><div><b>Pas de borne près de vous ?</b><p class="muted">Estimez les Eco Points des produits entamés que vous avez chez vous.</p></div></div>' +
     '<button class="btn" id="openKs" type="button">Essayer la borne de démonstration</button><button class="btn ghost" data-tab="sim" type="button">Simuler mes Eco Points</button>' +
     '<div class="card"><h3>Comment ça marche</h3><ol class="steps"><li>Déposez votre produit dans une borne reglow.</li><li>Scannez le QR code affiché sur l’écran de la borne.</li><li>La borne pèse le résidu : il s’ajoute ici, avec vos points.</li></ol></div>';
