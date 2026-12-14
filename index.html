@@ -140,7 +140,9 @@ button, label[for] { cursor: pointer; -webkit-tap-highlight-color: transparent; 
 .rw-dot svg { width: 16px; height: 16px; }
 .rw li.on .rw-dot { background: var(--wine); border-color: var(--wine); color: var(--wine-ink); }
 .rw li:not(.on) b { color: var(--muted); }
-.rw li > div { flex: 1; min-width: 0; }
+.rw-btn { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; background: none; border: 0; padding: 6px 4px; margin: -6px -4px; border-radius: 12px; color: inherit; font: inherit; cursor: pointer; }
+.rw-btn:hover, .rw-btn:active { background: var(--soft); }
+.rw-btn > div { flex: 1; min-width: 0; }
 .rw-bar { height: 6px; border-radius: 6px; background: var(--line); margin-top: 6px; overflow: hidden; }
 .rw-bar i { display: block; height: 100%; border-radius: 6px; background: var(--wine); }
 .rw-ok { font-weight: 700; color: var(--wine); }
@@ -498,7 +500,25 @@ try { var raw = localStorage.getItem(KEY); if (raw) state = JSON.parse(raw); } c
 if (!state || !state.log) state = seed();
 if (!state.used) state.used = [];
 function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
-function totals() { return { res: sum(state.log, function (l) { return l.res; }), pts: sum(state.log, function (l) { return l.pts; }), n: state.log.length }; }
+function totals() {
+  var earned = sum(state.log, function (l) { return l.pts; }), spent = sum(state.gifts || [], function (x) { return x.pts; });
+  return { res: sum(state.log, function (l) { return l.res; }), pts: earned - spent, n: state.log.length };
+}
+/* cadeaux : échange d'Eco Points (démonstration, enregistré sur l'appareil) */
+function claimGift(i) {
+  var r = REWARDS[i], pts = totals().pts; if (!r) return;
+  if (pts < r.pts) return toast("Il vous manque " + (r.pts - pts) + " Eco Points pour « " + r.t + " ».", 4000);
+  (state.gifts = state.gifts || []).unshift({ t: Date.now(), title: r.t, pts: r.pts }); save();
+  refreshGifts();
+  toast("Cadeau obtenu : " + r.t + " ! −" + r.pts + " Eco Points. Il vous reste " + totals().pts + " Eco Points.", 5000);
+}
+function refreshGifts() {
+  var tot = totals().pts;
+  [["ovTotal", "ovGifts"], ["ksTotal", "ksGifts"]].forEach(function (k) {
+    if ($(k[1]) && $(k[1]).innerHTML) { $(k[0]).innerHTML = "Votre total : <b>" + tot + " Eco Points</b>"; $(k[1]).innerHTML = giftsHTML(tot); }
+  });
+  render();
+}
 function addDeposit(codes, boxName) {
   var now = Date.now();
   codes.forEach(function (c, i) { var p = PRODUCTS[c]; state.log.unshift({ t: now + i, bc: c, res: p.res, pts: p.pts, box: boxName }); });
@@ -557,15 +577,16 @@ function vHistory() {
     var p = PRODUCTS[l.bc] || { name: l.name, ic: l.ic };
     return '<li class="card item">' + icon(p.ic) + '<div class="t"><span>' + esc(p.name) + '</span><span class="muted">≈ ' + g(l.res) + ' · ' + fmtDate(l.t) + '</span></div><span class="plus">+' + l.pts + ' pts</span></li>';
   }).join("");
-  return '<h1>Historique</h1>' + (rows ? '<ul class="list">' + rows + '</ul>' : '<p class="muted">Aucun dépôt pour le moment.</p>') +
+  var gifts = (state.gifts || []).map(function (x) { return '<li class="card item">' + icon("check") + '<div class="t"><span>' + esc(x.title) + '</span><span class="muted">Cadeau obtenu · ' + fmtDate(x.t) + '</span></div><span class="plus">−' + x.pts + ' pts</span></li>'; }).join("");
+  return '<h1>Historique</h1>' + (gifts ? '<h3>Cadeaux obtenus</h3><ul class="list">' + gifts + '</ul><h3>Dépôts</h3>' : '') + (rows ? '<ul class="list">' + rows + '</ul>' : '<p class="muted">Aucun dépôt pour le moment.</p>') +
     '<p class="note">Démonstration : vos dépôts sont enregistrés uniquement sur cet appareil.</p><button class="link" id="reset" type="button">Réinitialiser la démonstration</button>';
 }
 function giftsHTML(pts) {
   return '<ul class="rw">' + REWARDS.map(function (r) {
     var on = pts >= r.pts, pc = Math.min(100, Math.round(pts / r.pts * 100));
-    return '<li' + (on ? ' class="on"' : '') + '><span class="rw-dot" aria-hidden="true">' + (on ? svgIco("check") : '') + '</span><div><b>' + r.t + '</b>' +
-      '<span class="muted">' + r.pts + ' Eco Points · ' + (on ? '<span class="rw-ok">disponible</span>' : 'encore ' + (r.pts - pts)) + '</span>' +
-      '<div class="rw-bar" aria-hidden="true"><i style="width:' + pc + '%"></i></div></div></li>';
+    return '<li' + (on ? ' class="on"' : '') + '><button class="rw-btn" type="button" data-gift="' + REWARDS.indexOf(r) + '"><span class="rw-dot" aria-hidden="true">' + (on ? svgIco("check") : '') + '</span><div><b>' + r.t + '</b>' +
+      '<span class="muted">' + r.pts + ' Eco Points · ' + (on ? '<span class="rw-ok">disponible : touchez pour l’obtenir</span>' : 'encore ' + (r.pts - pts)) + '</span>' +
+      '<div class="rw-bar" aria-hidden="true"><i style="width:' + pc + '%"></i></div></div></button></li>';
   }).join("") + '</ul>';
 }
 function simCur() { var p = SIMBY[ui.sim.pid], gr = p.size * ui.sim.pct / 100; return { p: p, g: gr, pts: simPts(gr) }; }
@@ -609,6 +630,7 @@ function toast(msg, ms) { var t = $("toast"); t.textContent = msg; t.hidden = fa
 document.addEventListener("click", function (e) {
   if (KIOSK) return;
   var el = e.target.closest("button"); if (!el) return;
+  if (el.dataset.gift) return claimGift(+el.dataset.gift);
   if (el.dataset.tab) return go(el.dataset.tab);
   if (el.dataset.box) { ui.box = el.dataset.box; return render(); }
   if (el.dataset.pid) {
