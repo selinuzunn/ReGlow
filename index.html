@@ -780,7 +780,7 @@ function ksWeigh() {
   var c = ksCur();
   $("ksT3").textContent = "Pesée en cours…"; $("ksG").textContent = "…"; $("ksSpin").classList.remove("done"); $("ksAsk").hidden = true;
   ksShow("ksScale"); $("ksT3").focus();
-  var dur = REDUCE ? 1000 : 15000, t0 = performance.now(), fin = false;
+  var dur = REDUCE ? 1000 : 10000, t0 = performance.now(), fin = false;
   (function step(now) {
     if (fin) return;
     var k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
@@ -826,7 +826,7 @@ function weighOverlay(o) {
   $("ovT1").textContent = "Pesée en cours…"; $("ovG").textContent = "…"; $("ovAsk").hidden = true;
   $("ovAccept").hidden = true; $("ovRefuse").hidden = true; $("ovWait").hidden = false;
   $("ovT1").focus();
-  var dur = REDUCE ? 1000 : 15000, t0 = performance.now(), fin = false, ready = false, pending = null, over = false, fb = null;
+  var dur = REDUCE ? 1000 : 10000, t0 = performance.now(), fin = false, ready = false, pending = null, over = false, fb = null;
   (function step(now) {
     if (fin) return;
     var k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
@@ -982,7 +982,7 @@ if (KIOSK) (function () {
   function home() { clr("w"); clr("d"); clr("s"); newSession(); go("welcome"); }
   function phoneScan() {
     if (screen !== "welcome" || handled) return;
-    go("weigh"); clr("w"); T.w = setTimeout(showAsk, REDUCE ? 1000 : 15000);
+    go("weigh"); clr("w"); T.w = setTimeout(showAsk, REDUCE ? 1000 : 10000);
   }
   function tell(st) {
     if (IN_CLAUDE) return;
