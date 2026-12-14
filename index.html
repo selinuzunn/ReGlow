@@ -114,7 +114,7 @@ button, label[for] { cursor: pointer; -webkit-tap-highlight-color: transparent; 
 .result .big { font-family: var(--display); font-size: 2.6rem; font-weight: 700; color: var(--wine); line-height: 1; font-variant-numeric: tabular-nums; }
 .note { font-size: .8rem; color: var(--muted); }
 .link { background: none; border: 0; color: var(--wine); text-decoration: underline; text-underline-offset: 3px; padding: 10px 0; min-height: 44px; font-weight: 500; align-self: flex-start; font-size: .85rem; }
-.tabs { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); background: var(--card); padding: 6px 6px max(10px, env(safe-area-inset-bottom)); }
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); background: var(--card); padding: 6px 6px max(10px, env(safe-area-inset-bottom)); }
 .tab { background: none; border: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 4px; min-height: 52px; border-radius: 14px; color: var(--muted); font-size: .75rem; font-weight: 600; }
 .tab svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .tab[aria-selected="true"] { color: var(--wine); background: var(--soft); }
@@ -186,6 +186,7 @@ button, label[for] { cursor: pointer; -webkit-tap-highlight-color: transparent; 
 .ks-spin svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ks-spin img { position: absolute; inset: 40px; width: 130px; height: 130px; object-fit: contain; }
 .ks-spin .ring { transform-origin: 170px 170px; }
+.ks-spin.done .ring { animation: none !important; stroke: #5c1828; stroke-dasharray: none; }
 .ks-g { font-family: var(--display); font-size: 3rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
 .ks-g small { font-family: var(--font-body); font-size: 1rem; color: #6b5860; margin-left: 6px; font-weight: 500; }
 .ks-prod { display: flex; align-items: center; gap: 14px; }
@@ -294,7 +295,6 @@ button, label[for] { cursor: pointer; -webkit-tap-highlight-color: transparent; 
   <nav class="tabs" role="tablist" aria-label="Navigation">
     <button class="tab" role="tab" id="tab-home" data-tab="home" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</button>
     <button class="tab" role="tab" id="tab-sim" data-tab="sim" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8.5 7h7M8.5 11.5h1M12 11.5h0M15.5 11.5h0M8.5 15.5h1M12 15.5h0M15.5 15.5h0"/></svg>Simuler</button>
-    <button class="tab" role="tab" id="tab-drop" data-tab="drop" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9v6M11 9v6M15 9v6M18 9v6"/></svg>Déposer</button>
     <button class="tab" role="tab" id="tab-history" data-tab="history" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Historique</button>
   </nav>
   <div class="toast" id="toast" role="status" hidden></div>
@@ -326,7 +326,7 @@ button, label[for] { cursor: pointer; -webkit-tap-highlight-color: transparent; 
         <button class="btn" id="ksWeigh" type="button">Peser</button>
       </section>
       <section class="ks-step" id="ksScale" hidden>
-        <div class="ks-spin"><svg viewBox="0 0 340 340" aria-hidden="true"><circle cx="170" cy="170" r="160" fill="none" stroke="#f5e2e7" stroke-width="14"/><circle class="ring" cx="170" cy="170" r="160" fill="none" stroke="#7a2337" stroke-width="14" stroke-linecap="round" stroke-dasharray="250 755"/></svg><img src="logo-mark.png" alt="" width="130" height="130"></div>
+        <div class="ks-spin" id="ksSpin"><svg viewBox="0 0 340 340" aria-hidden="true"><circle cx="170" cy="170" r="160" fill="none" stroke="#f5e2e7" stroke-width="14"/><circle class="ring" cx="170" cy="170" r="160" fill="none" stroke="#7a2337" stroke-width="14" stroke-linecap="round" stroke-dasharray="250 755"/></svg><img src="logo-mark.png" alt="" width="130" height="130"></div>
         <h2 id="ksT3" tabindex="-1">Pesée en cours…</h2>
         <div class="ks-g"><span id="ksG">…</span><small>g de résidu</small></div>
         <div class="ks-ask" id="ksAsk" hidden>
@@ -337,12 +337,12 @@ button, label[for] { cursor: pointer; -webkit-tap-highlight-color: transparent; 
       </section>
       <section class="ks-step" id="ksDone" hidden>
         <svg viewBox="-14 -14 28 28" width="56" height="56" aria-hidden="true"><path d="M0-13Q0 0 13 0Q0 0 0 13Q0 0-13 0Q0 0 0-13Z" fill="#a8adb4"/></svg>
-        <h2 id="ksT4" tabindex="-1">C’est <em>terminé</em> !</h2>
+        <h2 id="ksT4" tabindex="-1">Dépôt <em>accepté</em> !</h2>
         <p class="ks-sub">Ajouté à votre compte reglow.</p>
         <div class="ks-card ks-prod" id="ksProd"></div>
         <p class="ks-total" id="ksTotal"></p>
-        <button class="btn" id="ksAgain" type="button">Déposer un autre produit</button>
-        <button class="btn ghost" id="ksAccount" type="button">Voir mon compte reglow</button>
+        <button class="btn" id="ksAccount" type="button">Retour à l’accueil</button>
+        <button class="btn ghost" id="ksAgain" type="button">Faire un nouveau test</button>
       </section>
     </div>
    </div>
@@ -507,9 +507,8 @@ function vHome() {
     '<div class="hero"><span class="label">Résidu récupéré</span><div class="big">' + (Math.round(t.res * 10) / 10).toLocaleString("fr-FR") + '<small>g</small></div>' +
       '<p class="label">' + next + '</p><div class="bar" role="progressbar" aria-label="Progression vers 100 g" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + pct + '%"></i></div></div>' +
     '<div class="stats"><div class="card stat"><b>' + t.n + '</b><span class="muted">produits déposés</span></div><div class="card stat"><b>' + t.pts + '</b><span class="muted">Eco Points</span></div></div>' +
-    '<button class="btn" data-tab="drop" type="button">Déposer un produit</button>' +
     '<div class="card row"><div><b>Pas de borne près de vous ?</b><p class="muted">Estimez les Eco Points des produits entamés que vous avez chez vous.</p></div></div>' +
-    '<button class="btn ghost" id="openKs" type="button">Essayer la borne de démonstration</button><button class="btn ghost" data-tab="sim" type="button">Simuler mes Eco Points</button>' +
+    '<button class="btn" id="openKs" type="button">Essayer la borne de démonstration</button><button class="btn ghost" data-tab="sim" type="button">Simuler mes Eco Points</button>' +
     '<div class="card"><h3>Comment ça marche</h3><ol class="steps"><li>Déposez votre produit dans une borne reglow.</li><li>Scannez le QR code affiché sur l’écran de la borne.</li><li>La borne pèse le résidu : il s’ajoute ici, avec vos points.</li></ol></div>';
 }
 function vDrop() {
@@ -586,7 +585,7 @@ function render() {
 }
 function go(tab) { ui.tab = tab; if (tab === "drop") ui.done = null; render(); $("screen").scrollTop = 0; }
 var toastT = 0;
-function toast(msg) { var t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { t.hidden = true; }, 2800); }
+function toast(msg, ms) { var t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { t.hidden = true; }, ms || 2800); }
 
 document.addEventListener("click", function (e) {
   if (KIOSK) return;
@@ -601,9 +600,12 @@ document.addEventListener("click", function (e) {
   if (el.dataset.sim) { ui.sim.pid = el.dataset.sim; render(); var b = document.querySelector('[data-sim="' + ui.sim.pid + '"]'); if (b) b.focus(); return; }
   if (el.id === "simAdd") {
     if (ui.sim.bag.length >= MAX_ITEMS) return toast("12 produits maximum par dépôt.");
-    var c0 = simCur();
+    var c0 = simCur(), before = sum(ui.sim.bag, function (x) { return x.pts; });
     ui.sim.bag.push({ id: c0.p.id, name: c0.p.name, ic: c0.p.ic, pct: ui.sim.pct, res: Math.round(c0.g * 10) / 10, pts: c0.pts });
-    render(); return toast(c0.p.name + " ajouté à la trousse.");
+    render();
+    var after = before + c0.pts, won = REWARDS.filter(function (r) { return before < r.pts && after >= r.pts; }).pop();
+    if (won) return toast("Bravo ! Vos " + after + " Eco Points suffisent pour : " + won.t + ".", 6000);
+    return toast(c0.p.name + " ajouté à la trousse.");
   }
   if (el.dataset.rm) { ui.sim.bag.splice(+el.dataset.rm, 1); return render(); }
   if (el.id === "simClear") { ui.sim.bag = []; return render(); }
@@ -635,9 +637,9 @@ document.addEventListener("input", function (e) {
   ui.sim.pct = +e.target.value; simPaint();
 });
 document.querySelector(".tabs").addEventListener("keydown", function (e) {
-  var order = ["home", "sim", "drop", "history"], i = order.indexOf(ui.tab);
+  var order = ["home", "sim", "history"], i = order.indexOf(ui.tab);
   var n = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!n) return;
-  go(order[(i + n + 4) % 4]); $("tab-" + ui.tab).focus();
+  go(order[(i + n + 3) % 3]); $("tab-" + ui.tab).focus();
 });
 $("shot").addEventListener("change", function () {
   var f = this.files && this.files[0]; this.value = "";
@@ -673,7 +675,7 @@ function ksOpen() {
 function ksClose(tab) { $("ks").hidden = true; clearInterval(ks.clock); if (/^#simul/i.test(location.hash)) history.replaceState(null, "", location.pathname + location.search); go(tab || "home"); }
 function ksWeigh() {
   var c = ksCur();
-  $("ksT3").textContent = "Pesée en cours…"; $("ksG").textContent = "…"; $("ksAsk").hidden = true;
+  $("ksT3").textContent = "Pesée en cours…"; $("ksG").textContent = "…"; $("ksSpin").classList.remove("done"); $("ksAsk").hidden = true;
   ksShow("ksScale"); $("ksT3").focus();
   var dur = REDUCE ? 1000 : 15000, t0 = performance.now(), fin = false;
   (function step(now) {
@@ -683,7 +685,7 @@ function ksWeigh() {
   })(t0);
   setTimeout(function () {
     if ($("ks").hidden) return;
-    fin = true; $("ksT3").textContent = "Pesée terminée";
+    fin = true; $("ksT3").textContent = "Pesée terminée"; $("ksSpin").classList.add("done");
     $("ksG").textContent = (Math.round(c.g * 10) / 10).toLocaleString("fr-FR", { minimumFractionDigits: 1 });
     $("ksAskEst").innerHTML = '<span class="ks-pill">≈ ' + g(c.g) + '</span><span class="ks-pill">+' + c.pts + ' Eco Points</span>';
     $("ksAsk").hidden = false; $("ksAccept").focus();
@@ -692,7 +694,7 @@ function ksWeigh() {
     state.log.unshift({ t: Date.now(), bc: null, name: c.p.name, ic: c.p.ic, res: c.g, pts: c.pts, box: "Borne de démonstration" }); save();
     $("ksProd").innerHTML = '<span class="k-ico">' + svgIco(c.p.ic) + '</span><div><p>Produit identifié</p><b>' + c.p.name + '</b><div class="ks-est"><span class="ks-pill">≈ ' + g(c.g) + '</span><span class="ks-pill">+' + c.pts + ' Eco Points</span></div></div>';
     $("ksTotal").innerHTML = "Votre total : <b>" + totals().pts + " Eco Points</b>";
-    render(); ksShow("ksWelcome"); $("ksStart").focus();
+    ksShow("ksDone"); $("ksT4").focus(); render();
     };
   }, dur);
 }
@@ -700,7 +702,7 @@ $("ksStart").addEventListener("click", function () { ksShow("ksForm"); });
 $("ksProds").addEventListener("click", function (e) { var b = e.target.closest("[data-ks]"); if (!b) return; ks.pid = b.dataset.ks; ksProds(); ksPaint(); $("ksProds").querySelector('[data-ks="' + ks.pid + '"]').focus(); });
 $("ksRange").addEventListener("input", function () { ks.pct = +this.value; ksPaint(); });
 $("ksWeigh").addEventListener("click", ksWeigh);
-$("ksAgain").addEventListener("click", function () { ksShow("ksForm"); });
+$("ksAgain").addEventListener("click", function () { ksShow("ksWelcome"); $("ksStart").focus(); });
 $("ksAccount").addEventListener("click", function () { ksClose("home"); });
 $("ksClose").addEventListener("click", function () { ksClose("home"); });
 
