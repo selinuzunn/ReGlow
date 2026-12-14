@@ -140,6 +140,12 @@ button, label[for] { cursor: pointer; -webkit-tap-highlight-color: transparent; 
 .rw-dot svg { width: 16px; height: 16px; }
 .rw li.on .rw-dot { background: var(--wine); border-color: var(--wine); color: var(--wine-ink); }
 .rw li:not(.on) b { color: var(--muted); }
+.rw li > div { flex: 1; min-width: 0; }
+.rw-bar { height: 6px; border-radius: 6px; background: var(--line); margin-top: 6px; overflow: hidden; }
+.rw-bar i { display: block; height: 100%; border-radius: 6px; background: var(--wine); }
+.rw-ok { font-weight: 700; color: var(--wine); }
+.gifts-intro { margin: 6px 0 0; font-size: .9rem; }
+#ks h2[tabindex]:focus { outline: none; }
 /* ===== borne de démonstration sur téléphone (#simulation) ===== */
 .ks { position: absolute; inset: 0; z-index: 12; display: flex; flex-direction: column; color: #2a171d; font-family: var(--font-body); background: #1b1215; padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom)); }
 /* la borne reste claire, même si le téléphone est en mode sombre */
@@ -338,15 +344,17 @@ button, label[for] { cursor: pointer; -webkit-tap-highlight-color: transparent; 
           <button class="btn ghost" id="ksRefuse" type="button">Refuser</button>
         </div>
       </section>
-      <section class="ks-step" id="ksDone" hidden>
-        <svg viewBox="-14 -14 28 28" width="56" height="56" aria-hidden="true"><path d="M0-13Q0 0 13 0Q0 0 0 13Q0 0-13 0Q0 0 0-13Z" fill="#a8adb4"/></svg>
+      <section class="ks-step top" id="ksDone" hidden>
+        <svg viewBox="-14 -14 28 28" width="48" height="48" aria-hidden="true"><path d="M0-13Q0 0 13 0Q0 0 0 13Q0 0-13 0Q0 0 0-13Z" fill="#a8adb4"/></svg>
         <h2 id="ksT4" tabindex="-1">Dépôt <em>accepté</em> !</h2>
-        <p class="ks-sub">Ajouté à votre compte reglow.</p>
+        <div class="ks-est" id="ksEarn"></div>
+        <div class="ks-card"><h3>Vos cadeaux</h3>
+          <p class="gifts-intro">Échangez vos Eco Points contre des cadeaux offerts par nos marques partenaires.</p>
+          <p class="ks-total" id="ksTotal" style="margin-top:10px"></p>
+          <div id="ksGifts"></div>
+        </div>
         <p class="ks-note">Votre produit part chez une marque partenaire (R&amp;D), qui le transforme en peinture, pas en nouveau cosmétique.</p>
-        <div class="ks-card ks-prod" id="ksProd"></div>
-        <p class="ks-total" id="ksTotal"></p>
         <button class="btn" id="ksAccount" type="button">Retour à l’accueil</button>
-        <button class="btn ghost" id="ksAgain" type="button">Faire un nouveau test</button>
       </section>
     </div>
    </div>
@@ -367,7 +375,8 @@ button, label[for] { cursor: pointer; -webkit-tap-highlight-color: transparent; 
       <div class="ov-head"><img src="logo-mark.png" alt="" width="64" height="64"><h2 id="ovT2" tabindex="-1">Merci !</h2></div>
       <div class="result"><span class="muted">Vous avez gagné</span><div class="big" id="ovPts">+0 pts</div><p id="ovRes"></p></div>
       <div class="card list" id="ovList"></div>
-      <button class="btn" id="ovClose" type="button">Voir mon compte</button>
+      <div class="card"><h3>Vos cadeaux</h3><p class="muted gifts-intro">Échangez vos Eco Points contre des cadeaux offerts par nos marques partenaires.</p><p class="gifts-intro" id="ovTotal"></p><div id="ovGifts"></div></div>
+      <button class="btn" id="ovClose" type="button">Retour à l’accueil</button>
     </div>
   </div>
 </div>
@@ -551,6 +560,14 @@ function vHistory() {
   return '<h1>Historique</h1>' + (rows ? '<ul class="list">' + rows + '</ul>' : '<p class="muted">Aucun dépôt pour le moment.</p>') +
     '<p class="note">Démonstration : vos dépôts sont enregistrés uniquement sur cet appareil.</p><button class="link" id="reset" type="button">Réinitialiser la démonstration</button>';
 }
+function giftsHTML(pts) {
+  return '<ul class="rw">' + REWARDS.map(function (r) {
+    var on = pts >= r.pts, pc = Math.min(100, Math.round(pts / r.pts * 100));
+    return '<li' + (on ? ' class="on"' : '') + '><span class="rw-dot" aria-hidden="true">' + (on ? svgIco("check") : '') + '</span><div><b>' + r.t + '</b>' +
+      '<span class="muted">' + r.pts + ' Eco Points · ' + (on ? '<span class="rw-ok">disponible</span>' : 'encore ' + (r.pts - pts)) + '</span>' +
+      '<div class="rw-bar" aria-hidden="true"><i style="width:' + pc + '%"></i></div></div></li>';
+  }).join("") + '</ul>';
+}
 function simCur() { var p = SIMBY[ui.sim.pid], gr = p.size * ui.sim.pct / 100; return { p: p, g: gr, pts: simPts(gr) }; }
 function vSim() {
   var s = ui.sim, c = simCur();
@@ -561,10 +578,6 @@ function vSim() {
     : '<p class="muted" style="margin-top:8px">Ajoutez un ou plusieurs produits pour voir votre total.</p>';
   var total = s.bag.length
     ? '<div class="hero"><span class="label">Total estimé</span><div class="big">' + pts + '<small>Eco Points</small></div><p class="label">≈ ' + g(res) + ' de résidu récupéré · ' + s.bag.length + ' produit' + (s.bag.length > 1 ? "s" : "") + '</p></div>' +
-      '<div class="card"><h3>Ce que vous pourriez obtenir</h3><ul class="rw">' + REWARDS.map(function (r) {
-        var on = pts >= r.pts;
-        return '<li' + (on ? ' class="on"' : '') + '><span class="rw-dot" aria-hidden="true">' + (on ? svgIco("check") : '') + '</span><div><b>' + r.t + '</b><span class="muted">' + r.pts + ' Eco Points' + (on ? ' · débloqué' : ' · encore ' + (r.pts - pts)) + '</span></div></li>';
-      }).join("") + '</ul></div>' +
       '<button class="btn" id="simTry" type="button">Essayer le dépôt en borne</button><button class="link" id="simClear" type="button">Vider la trousse</button>'
     : '';
   return '<h1>Simulateur</h1><p class="lead">Combien valent les restes de vos produits ?</p>' +
@@ -698,8 +711,10 @@ function ksWeigh() {
     $("ksRefuse").onclick = function () { ksShow("ksWelcome"); $("ksStart").focus(); };
     $("ksAccept").onclick = function () {
     state.log.unshift({ t: Date.now(), bc: null, name: c.p.name, ic: c.p.ic, res: c.g, pts: c.pts, box: "Borne de démonstration" }); save();
-    $("ksProd").innerHTML = '<span class="k-ico">' + svgIco(c.p.ic) + '</span><div><p>Produit identifié</p><b>' + c.p.name + '</b><div class="ks-est"><span class="ks-pill">≈ ' + g(c.g) + '</span><span class="ks-pill">+' + c.pts + ' Eco Points</span></div></div>';
-    $("ksTotal").innerHTML = "Votre total : <b>" + totals().pts + " Eco Points</b>";
+    var tot = totals().pts;
+    $("ksEarn").innerHTML = '<span class="ks-pill">' + c.p.name + ' · ≈ ' + g(c.g) + '</span><span class="ks-pill">+' + c.pts + ' Eco Points</span>';
+    $("ksTotal").innerHTML = "Votre total : <b>" + tot + " Eco Points</b>";
+    $("ksGifts").innerHTML = giftsHTML(tot);
     ksShow("ksDone"); $("ksT4").focus(); render();
     };
   }, dur);
@@ -708,7 +723,6 @@ $("ksStart").addEventListener("click", function () { ksShow("ksForm"); });
 $("ksProds").addEventListener("click", function (e) { var b = e.target.closest("[data-ks]"); if (!b) return; ks.pid = b.dataset.ks; ksProds(); ksPaint(); $("ksProds").querySelector('[data-ks="' + ks.pid + '"]').focus(); });
 $("ksRange").addEventListener("input", function () { ks.pct = +this.value; ksPaint(); });
 $("ksWeigh").addEventListener("click", ksWeigh);
-$("ksAgain").addEventListener("click", function () { ksShow("ksWelcome"); $("ksStart").focus(); });
 $("ksAccount").addEventListener("click", function () { ksClose("home"); });
 $("ksClose").addEventListener("click", function () { ksClose("home"); });
 
@@ -741,6 +755,7 @@ function weighOverlay(o) {
     $("ovPts").textContent = "+" + o.pts + " Eco Points";
     $("ovRes").textContent = "≈ " + g(o.res) + " de résidu récupéré";
     $("ovList").innerHTML = o.list;
+    var tot = totals().pts; $("ovTotal").innerHTML = "Votre total : <b>" + tot + " Eco Points</b>"; $("ovGifts").innerHTML = giftsHTML(tot);
     $("ovWeigh").hidden = true; $("ovDone").hidden = false; $("ov").setAttribute("aria-labelledby", "ovT2");
     $("ovClose").focus();
     render();
