@@ -114,7 +114,7 @@ button, label[for] { cursor: pointer; -webkit-tap-highlight-color: transparent; 
 .result .big { font-family: var(--display); font-size: 2.6rem; font-weight: 700; color: var(--wine); line-height: 1; font-variant-numeric: tabular-nums; }
 .note { font-size: .8rem; color: var(--muted); }
 .link { background: none; border: 0; color: var(--wine); text-decoration: underline; text-underline-offset: 3px; padding: 10px 0; min-height: 44px; font-weight: 500; align-self: flex-start; font-size: .85rem; }
-.tabs { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); background: var(--card); padding: 6px 6px max(10px, env(safe-area-inset-bottom)); }
+.tabs { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--line); background: var(--card); padding: 6px 6px max(10px, env(safe-area-inset-bottom)); }
 .tab { background: none; border: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 4px; min-height: 52px; border-radius: 14px; color: var(--muted); font-size: .75rem; font-weight: 600; }
 .tab svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .tab[aria-selected="true"] { color: var(--wine); background: var(--soft); }
@@ -144,6 +144,16 @@ button, label[for] { cursor: pointer; -webkit-tap-highlight-color: transparent; 
 .rw-btn:hover, .rw-btn:active { background: var(--soft); }
 .map { height: 320px; border-radius: 20px; overflow: hidden; border: 1px solid var(--line); position: relative; z-index: 0; background: var(--card); flex: none; }
 .map-fb { padding: 16px; margin: 0; }
+.form { display: flex; flex-direction: column; gap: 6px; }
+.form label { font-size: .85rem; font-weight: 600; margin-top: 6px; }
+.form input, .form select, .form textarea { font: inherit; font-size: 16px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 12px; min-height: 46px; width: 100%; }
+.form textarea { resize: vertical; }
+.form input:focus-visible, .form select:focus-visible, .form textarea:focus-visible { outline: 2px solid var(--wine); outline-offset: 1px; }
+.form .btn { margin-top: 12px; }
+.form-err { margin: 4px 0 0; color: #b3263e; font-size: .85rem; font-weight: 600; }
+.form-err[hidden] { display: none; }
+.sent { display: flex; gap: 12px; align-items: flex-start; }
+.sent p { margin: 4px 0 0; }
 .map-item { width: 100%; text-align: left; color: inherit; font: inherit; cursor: pointer; }
 .map .leaflet-popup-content { font-family: var(--body); color: #2a141c; }
 .rw li { flex-wrap: wrap; }
@@ -315,6 +325,7 @@ button, label[for] { cursor: pointer; -webkit-tap-highlight-color: transparent; 
     <button class="tab" role="tab" id="tab-sim" data-tab="sim" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8.5 7h7M8.5 11.5h1M12 11.5h0M15.5 11.5h0M8.5 15.5h1M12 15.5h0M15.5 15.5h0"/></svg>Simuler</button>
     <button class="tab" role="tab" id="tab-history" data-tab="history" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Historique</button>
     <button class="tab" role="tab" id="tab-map" data-tab="map" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Carte</button>
+    <button class="tab" role="tab" id="tab-contact" data-tab="contact" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4V6a1 1 0 0 1 1-1z"/></svg>Contact</button>
   </nav>
   <div class="toast" id="toast" role="status" hidden></div>
   <input id="shot" class="sr" type="file" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
@@ -618,6 +629,22 @@ function giftsHTML(pts) {
       '<div class="rw-bar" aria-hidden="true"><i style="width:' + pc + '%"></i></div></div></button></li>';
   }).join("") + '</ul>';
 }
+function vContact() {
+  if (ui.sent) return '<h1>Contact</h1><div class="card sent" role="status"><span class="ico">' + svgIco("check") + '</span><div><b>Merci, ' + esc(ui.sent) + ' !</b><p class="muted">Votre message est bien envoyé. Nous vous répondrons rapidement par e-mail.</p></div></div>' +
+    '<button class="btn ghost" id="newMsg" type="button">Écrire un autre message</button>' +
+    '<p class="note">Démonstration : aucun e-mail n’est réellement envoyé, le message reste sur cet appareil.</p>';
+  var subj = ["Question générale", "Une borne reglow", "Mes Eco Points et cadeaux", "Devenir marque partenaire"];
+  return '<h1>Contact</h1><p class="lead">Une question ? Écrivez-nous, nous vous répondons rapidement.</p>' +
+    '<form class="card form" id="contactForm" novalidate>' +
+      '<label for="cName">Nom</label><input id="cName" name="name" autocomplete="name" required>' +
+      '<label for="cMail">E-mail</label><input id="cMail" name="email" type="email" autocomplete="email" inputmode="email" required>' +
+      '<label for="cSubj">Sujet</label><select id="cSubj" name="subject">' + subj.map(function (x) { return '<option>' + x + '</option>'; }).join("") + '</select>' +
+      '<label for="cMsg">Message</label><textarea id="cMsg" name="message" rows="5" required></textarea>' +
+      '<p class="form-err" id="cErr" role="alert" hidden></p>' +
+      '<button class="btn" type="submit">Envoyer</button>' +
+    '</form>' +
+    '<p class="note">Démonstration : le message reste sur cet appareil.</p>';
+}
 function vMap() {
   return '<h1>Carte</h1><p class="lead">Les bornes reglow du pilote : 6 emplacements prévus la première année.</p>' +
     '<div class="map" id="map" role="region" aria-label="Carte des bornes reglow"><p class="muted map-fb">Chargement de la carte…</p></div>' +
@@ -680,17 +707,18 @@ function simPaint() {
 }
 function render() {
   if (mapObj) { mapObj.remove(); mapObj = null; }
-  $("screen").innerHTML = ({ home: vHome, sim: vSim, drop: vDrop, history: vHistory, map: vMap })[ui.tab]();
+  $("screen").innerHTML = ({ home: vHome, sim: vSim, drop: vDrop, history: vHistory, map: vMap, contact: vContact })[ui.tab]();
   if (ui.tab === "map") drawMap();
   document.querySelectorAll(".tab").forEach(function (b) { var on = b.dataset.tab === ui.tab; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; });
 }
-function go(tab) { ui.tab = tab; if (tab === "drop") ui.done = null; render(); $("screen").scrollTop = 0; }
+function go(tab) { ui.tab = tab; if (tab !== "contact") ui.sent = null; if (tab === "drop") ui.done = null; render(); $("screen").scrollTop = 0; }
 var toastT = 0;
 function toast(msg, ms) { var t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { t.hidden = true; }, ms || 2800); }
 
 document.addEventListener("click", function (e) {
   if (KIOSK) return;
   var el = e.target.closest("button"); if (!el) return;
+  if (el.id === "newMsg") { ui.sent = null; return render(); }
   if (el.dataset.gift) return claimGift(+el.dataset.gift, el);
   if (el.dataset.pin) { var mb = MAP_BORNES[+el.dataset.pin]; if (mapObj && mb) { mapObj.setView(mb.ll, 15); mapPins[+el.dataset.pin].openPopup(); $("map").scrollIntoView({ block: "nearest" }); } return; }
   if (el.dataset.tab) return go(el.dataset.tab);
@@ -735,14 +763,23 @@ document.addEventListener("click", function (e) {
   }
   if (el.id === "reset") { state = seed(); save(); ui.sel = []; ui.done = null; render(); return toast("Démonstration réinitialisée."); }
 });
+document.addEventListener("submit", function (e) {
+  if (e.target.id !== "contactForm") return;
+  e.preventDefault();
+  var f = e.target, name = f.name.value.trim(), mail = f.email.value.trim(), msg = f.message.value.trim(), err = $("cErr");
+  var bad = !name ? "Indiquez votre nom." : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail) ? "Indiquez une adresse e-mail valide." : !msg ? "Écrivez votre message." : "";
+  if (bad) { err.textContent = bad; err.hidden = false; return; }
+  (state.msgs = state.msgs || []).unshift({ t: Date.now(), name: name, email: mail, subject: f.subject.value, message: msg }); save();
+  ui.sent = name; render(); $("screen").scrollTop = 0;
+});
 document.addEventListener("input", function (e) {
   if (KIOSK || e.target.id !== "simRange") return;
   ui.sim.pct = +e.target.value; simPaint();
 });
 document.querySelector(".tabs").addEventListener("keydown", function (e) {
-  var order = ["home", "sim", "history", "map"], i = order.indexOf(ui.tab);
+  var order = ["home", "sim", "history", "map", "contact"], i = order.indexOf(ui.tab);
   var n = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!n) return;
-  go(order[(i + n + 4) % 4]); $("tab-" + ui.tab).focus();
+  go(order[(i + n + 5) % 5]); $("tab-" + ui.tab).focus();
 });
 $("shot").addEventListener("change", function () {
   var f = this.files && this.files[0]; this.value = "";
