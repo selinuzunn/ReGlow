@@ -645,7 +645,7 @@ function ksClose(tab) { $("ks").hidden = true; clearInterval(ks.clock); if (/^#s
 function ksWeigh() {
   var c = ksCur();
   ksShow("ksScale"); $("ksT3").focus();
-  var dur = REDUCE ? 1000 : 3200, t0 = performance.now();
+  var dur = REDUCE ? 1000 : 10000, t0 = performance.now();
   (function step(now) {
     var k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
     $("ksG").textContent = (Math.round(c.g * e * 10) / 10).toLocaleString("fr-FR", { minimumFractionDigits: 1 });
@@ -681,7 +681,7 @@ function weighOverlay(o) {
   $("ov").hidden = false; $("ovWeigh").hidden = false; $("ovDone").hidden = true; $("ov").setAttribute("aria-labelledby", "ovT1");
   $("ovBox").textContent = o.box;
   $("ovT1").focus();
-  var dur = REDUCE ? 1000 : 3400, t0 = performance.now();
+  var dur = REDUCE ? 1000 : 10000, t0 = performance.now();
   (function step(now) {
     var k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
     $("ovG").textContent = (Math.round(o.res * e * 10) / 10).toLocaleString("fr-FR", { minimumFractionDigits: 1 });
@@ -801,7 +801,7 @@ if (KIOSK) (function () {
   function home() { clr("w"); clr("d"); clr("s"); newSession(); go("welcome"); }
   function phoneScan() {
     if (screen !== "welcome" || handled) return;
-    go("weigh"); clr("w"); T.w = setTimeout(phoneDone, 12000);
+    go("weigh"); clr("w"); T.w = setTimeout(phoneDone, 20000);
   }
   function phoneDone() {
     if (handled) return;
