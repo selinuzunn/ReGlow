@@ -693,7 +693,7 @@ function ksWeigh() {
     state.log.unshift({ t: Date.now(), bc: null, name: c.p.name, ic: c.p.ic, res: c.g, pts: c.pts, box: "Borne de démonstration" }); save();
     $("ksProd").innerHTML = '<span class="k-ico">' + svgIco(c.p.ic) + '</span><div><p>Produit identifié</p><b>' + c.p.name + '</b><div class="ks-est"><span class="ks-pill">≈ ' + g(c.g) + '</span><span class="ks-pill">+' + c.pts + ' Eco Points</span></div></div>';
     $("ksTotal").innerHTML = "Votre total : <b>" + totals().pts + " Eco Points</b>";
-    ksShow("ksDone"); $("ksT4").focus(); render();
+    render(); ksShow("ksWelcome"); $("ksStart").focus();
     };
   }, dur);
 }
@@ -891,7 +891,7 @@ if (KIOSK) (function () {
   }
   $("kAccept").addEventListener("click", function () {
     if (screen !== "ask" || handled) return;
-    handled = true; clr("w"); tell("accepte"); showDone();
+    handled = true; clr("w"); tell("accepte"); home();
   });
   $("kRefuse").addEventListener("click", function () {
     if (screen !== "ask" || handled) return;
