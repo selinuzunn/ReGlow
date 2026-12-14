@@ -209,7 +209,7 @@ button, label[for] { cursor: pointer; -webkit-tap-highlight-color: transparent; 
 .ov-step { display: flex; flex-direction: column; gap: 14px; }
 .ov-step[hidden] { display: none; }
 .ov-ask, .ks-ask { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; width: 100%; }
-.ov-ask[hidden], .ks-ask[hidden] { display: none; }
+.ov-ask[hidden], .ks-ask[hidden], .ov-ask .btn[hidden] { display: none; }
 .ov-askp { font-family: var(--display); font-size: 1.6rem; font-weight: 700; color: var(--wine); margin: 0; }
 .ov-head { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
 .ov-head img { width: 64px; height: 64px; object-fit: contain; }
@@ -257,6 +257,13 @@ button, label[for] { cursor: pointer; -webkit-tap-highlight-color: transparent; 
 .k-weigh h2 { font-size: 112px; line-height: 1; }
 .k-chip { display: inline-flex; align-items: center; gap: 14px; font-size: 28px; font-weight: 600; color: #7a2337; background: #fbf1f3; border: 1px solid #eedde2; border-radius: 999px; padding: 14px 30px; margin: 0; }
 .k-chip svg { width: 34px; height: 34px; }
+.k-ask { gap: 10px; }
+.k-ask h2 { font-size: 112px; line-height: 1; }
+.k-btns { display: flex; gap: 32px; margin-top: 50px; }
+.k-btn { min-width: 400px; min-height: 120px; padding: 0 56px; border-radius: 999px; font: inherit; font-size: 44px; font-weight: 600; border: 3px solid #7a2337; background: #7a2337; color: #fff; cursor: pointer; }
+.k-btn.ghost { background: #fff; color: #7a2337; }
+.k-btn:focus-visible { outline: 6px solid #e3a3b3; outline-offset: 6px; }
+.ov-wait { margin: 0; color: var(--muted, #6b5860); }
 .k-done { gap: 22px; cursor: pointer; }
 .k-done .k-spark { width: 96px; height: 96px; }
 .k-done h2 { font-size: 140px; line-height: 1; }
@@ -347,8 +354,9 @@ button, label[for] { cursor: pointer; -webkit-tap-highlight-color: transparent; 
       <div class="bar"><i id="ovBar"></i></div>
       <div class="ov-ask" id="ovAsk" hidden>
         <p class="ov-askp" id="ovAskP"></p>
-        <button class="btn" id="ovAccept" type="button">Accepter</button>
-        <button class="btn ghost" id="ovRefuse" type="button">Refuser</button>
+        <p class="ov-wait" id="ovWait">Acceptez ou refusez le dépôt sur l’écran de la borne.</p>
+        <button class="btn" id="ovAccept" type="button" hidden>Accepter</button>
+        <button class="btn ghost" id="ovRefuse" type="button" hidden>Refuser</button>
       </div>
     </div>
     <div class="ov-step" id="ovDone" hidden>
@@ -383,6 +391,14 @@ button, label[for] { cursor: pointer; -webkit-tap-highlight-color: transparent; 
           </div>
           <h2>Pesée en cours…</h2>
           <p class="k-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>Téléphone connecté</p>
+        </section>
+        <section class="k-screen k-ask" id="kAsk" aria-label="Validation du dépôt" hidden>
+          <h2>Pesée <em>terminée</em></h2>
+          <div class="k-prod" id="kAskProd"></div>
+          <div class="k-btns">
+            <button class="k-btn" id="kAccept" type="button">Accepter</button>
+            <button class="k-btn ghost" id="kRefuse" type="button">Refuser</button>
+          </div>
         </section>
         <section class="k-screen k-done" id="kDone" aria-label="Terminé" hidden>
           <svg class="k-spark" viewBox="-14 -14 28 28" aria-hidden="true"><defs><linearGradient id="ksv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7f858d"/><stop offset=".3" stop-color="#f4f5f7"/><stop offset=".6" stop-color="#a8adb4"/><stop offset="1" stop-color="#787e87"/></linearGradient></defs><path d="M0-13Q0 0 13 0Q0 0 0 13Q0 0-13 0Q0 0 0-13Z" fill="url(#ksv)"/></svg>
@@ -703,8 +719,9 @@ function weighOverlay(o) {
   $("ov").hidden = false; $("ovWeigh").hidden = false; $("ovDone").hidden = true; $("ov").setAttribute("aria-labelledby", "ovT1");
   $("ovBox").textContent = o.box;
   $("ovT1").textContent = "Pesée en cours…"; $("ovAsk").hidden = true;
+  $("ovAccept").hidden = true; $("ovRefuse").hidden = true; $("ovWait").hidden = false;
   $("ovT1").focus();
-  var dur = REDUCE ? 1000 : 15000, t0 = performance.now(), fin = false;
+  var dur = REDUCE ? 1000 : 15000, t0 = performance.now(), fin = false, ready = false, pending = null, over = false, fb = null;
   (function step(now) {
     if (fin) return;
     var k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
@@ -712,40 +729,64 @@ function weighOverlay(o) {
     $("ovBar").style.width = Math.round(k * 100) + "%";
     if (k < 1) requestAnimationFrame(step);
   })(t0);
-  setTimeout(function () {
-    fin = true; $("ovT1").textContent = "Pesée terminée";
-    $("ovG").textContent = (Math.round(o.res * 10) / 10).toLocaleString("fr-FR", { minimumFractionDigits: 1 }); $("ovBar").style.width = "100%";
-    $("ovAskP").textContent = "+" + o.pts + " Eco Points";
-    $("ovAsk").hidden = false; $("ovAccept").focus();
-    $("ovRefuse").onclick = function () {
-      if (o.refuse) o.refuse();
-      $("ov").hidden = true; go("home"); toast("Dépôt refusé : aucun point ajouté.");
-    };
-    $("ovAccept").onclick = function () {
+  function accept() {
+    if (over) return; over = true; clearTimeout(fb);
     o.save();
     $("ovPts").textContent = "+" + o.pts + " Eco Points";
     $("ovRes").textContent = "≈ " + g(o.res) + " de résidu récupéré";
     $("ovList").innerHTML = o.list;
     $("ovWeigh").hidden = true; $("ovDone").hidden = false; $("ov").setAttribute("aria-labelledby", "ovT2");
     $("ovClose").focus();
-    if (o.after) o.after();
     render();
-    };
+  }
+  function refuse() {
+    if (over) return; over = true; clearTimeout(fb);
+    if (o.refuse) o.refuse();
+    $("ov").hidden = true; go("home"); toast("Dépôt refusé : aucun point ajouté.");
+  }
+  function showButtons() { $("ovWait").hidden = true; $("ovAccept").hidden = false; $("ovRefuse").hidden = false; $("ovAccept").focus(); }
+  $("ovAccept").onclick = accept; $("ovRefuse").onclick = refuse;
+  /* décision prise sur la borne (accepte / refuse) */
+  o.decide = function (d) { if (!ready) { pending = d; return; } if (d === "accepte") accept(); else if (d === "refuse") refuse(); };
+  setTimeout(function () {
+    fin = true; ready = true; $("ovT1").textContent = "Pesée terminée";
+    $("ovG").textContent = (Math.round(o.res * 10) / 10).toLocaleString("fr-FR", { minimumFractionDigits: 1 }); $("ovBar").style.width = "100%";
+    $("ovAskP").textContent = "+" + o.pts + " Eco Points";
+    $("ovAsk").hidden = false;
+    if (pending) return o.decide(pending);
+    /* sans liaison avec la borne, le téléphone propose lui-même les boutons */
+    if (!o.linked) showButtons(); else fb = setTimeout(showButtons, 45000);
   }, dur);
+}
+var phoneES = null;
+function listenBorne(s, cb) {
+  if (IN_CLAUDE || typeof EventSource !== "function") return false;
+  if (phoneES) { phoneES.close(); phoneES = null; }
+  try { phoneES = new EventSource(RELAY + relayTopic(s) + "/sse"); } catch (e) { return false; }
+  phoneES.onmessage = function (ev) {
+    var d, q;
+    try { d = JSON.parse(ev.data); } catch (e) { return; }
+    if (!d || (d.event && d.event !== "message")) return;
+    try { q = JSON.parse(d.message); } catch (e) { return; }
+    if (!q || q.s !== s) return;
+    if (q.st === "accepte" || q.st === "refuse") { phoneES.close(); phoneES = null; cb(q.st); }
+  };
+  return true;
 }
 function startDeposit(c, s, codes) {
   ui.box = c; render();
   var key = "d" + s;
   if (state.used.indexOf(key) !== -1) return toast("Ce dépôt a déjà été ajouté à votre compte.");
-  setPres({ s: s, st: "pesee" });
-  weighOverlay({
+  var o = {
     box: "Borne " + c,
     res: sum(codes, function (cc) { return PRODUCTS[cc].res; }), pts: sum(codes, function (cc) { return PRODUCTS[cc].pts; }),
     list: codes.map(function (cc) { var p = PRODUCTS[cc]; return '<div class="kv"><span class="with-ico">' + svgIco(p.ic) + p.name + '</span><span>≈ ' + g(p.res) + '</span></div>'; }).join(""),
     save: function () { if (state.used.indexOf(key) === -1) { state.used.push(key); addDeposit(codes, BOXES[c]); } },
-    after: function () { setPres({ s: s, st: "fait" }); },
-    refuse: function () { if (state.used.indexOf(key) === -1) { state.used.push(key); save(); } setPres({ s: s, st: "refus" }); }
-  });
+    refuse: function () { if (state.used.indexOf(key) === -1) { state.used.push(key); save(); } }
+  };
+  o.linked = listenBorne(s, function (d) { if (o.decide) o.decide(d); });
+  setPres({ s: s, st: "pesee" });
+  weighOverlay(o);
 }
 $("ovClose").addEventListener("click", function () { $("ov").hidden = true; go("home"); });
 
@@ -799,7 +840,7 @@ if (KIOSK) (function () {
 
   function go(s) {
     screen = s;
-    $("kWelcome").hidden = s !== "welcome"; $("kWeigh").hidden = s !== "weigh"; $("kDone").hidden = s !== "done";
+    $("kWelcome").hidden = s !== "welcome"; $("kWeigh").hidden = s !== "weigh"; $("kAsk").hidden = s !== "ask"; $("kDone").hidden = s !== "done";
   }
   function nonce() { var a = "abcdefghijkmnpqrstuvwxyz23456789", r = ""; for (var i = 0; i < 8; i++) r += a[Math.floor(Math.random() * a.length)]; return r; }
   function drawQR(text) {
@@ -830,20 +871,32 @@ if (KIOSK) (function () {
       if (!d || (d.event && d.event !== "message")) return;
       try { q = JSON.parse(d.message); } catch (e) { return; }
       if (!q || q.s !== session) return;
-      if (q.st === "pesee") phoneScan(); else if (q.st === "fait") phoneDone(); else if (q.st === "refus" && !handled) home();
+      if (q.st === "pesee") phoneScan();
     };
   }
   function home() { clr("w"); clr("d"); clr("s"); newSession(); go("welcome"); }
   function phoneScan() {
     if (screen !== "welcome" || handled) return;
-    go("weigh"); clr("w"); T.w = setTimeout(home, 120000);
+    go("weigh"); clr("w"); T.w = setTimeout(showAsk, REDUCE ? 1000 : 15000);
   }
-  function phoneDone() {
-    if (handled) return;
-    handled = true; clr("w");
-    if (screen === "welcome") { go("weigh"); T.w = setTimeout(showDone, REDUCE ? 500 : 1600); }
-    else T.w = setTimeout(showDone, 350);
+  function tell(st) {
+    if (IN_CLAUDE) return;
+    try { fetch(RELAY + relayTopic(session), { method: "POST", body: JSON.stringify({ s: session, st: st }) }).catch(function () {}); } catch (e) {}
   }
+  function showAsk() {
+    var p = PRODUCTS[sel];
+    $("kAskProd").innerHTML = '<span class="k-ico">' + svgIco(p.ic) + '</span><div><p>' + p.cat + ' identifié</p><h3>' + p.name + '</h3><div class="k-pills"><span class="k-pill">≈ ' + g(p.res) + ' de résidu</span><span class="k-pill">+' + p.pts + ' points</span></div></div>';
+    go("ask"); $("kAccept").focus();
+    clr("w"); T.w = setTimeout(home, 120000);
+  }
+  $("kAccept").addEventListener("click", function () {
+    if (screen !== "ask" || handled) return;
+    handled = true; clr("w"); tell("accepte"); showDone();
+  });
+  $("kRefuse").addEventListener("click", function () {
+    if (screen !== "ask" || handled) return;
+    handled = true; tell("refuse"); home();
+  });
   function showDone() {
     var p = PRODUCTS[sel];
     $("kProd").innerHTML = '<span class="k-ico">' + svgIco(p.ic) + '</span><div><p>' + p.cat + ' identifié</p><h3>' + p.name + '</h3><div class="k-pills"><span class="k-pill">≈ ' + g(p.res) + ' de résidu</span><span class="k-pill">+' + p.pts + ' points</span></div></div>';
@@ -864,7 +917,7 @@ if (KIOSK) (function () {
         if (p.sameTab) return;
         var q = p.presence && p.presence.reglow;
         if (!q || typeof q !== "object" || q.s !== session) return;
-        if (q.st === "pesee") phoneScan(); else if (q.st === "fait") phoneDone(); else if (q.st === "refus" && !handled) home();
+        if (q.st === "pesee") phoneScan();
       });
     }, function () { kLive("off"); });
   };
