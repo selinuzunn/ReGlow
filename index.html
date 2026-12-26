@@ -209,6 +209,15 @@ button, label[for] { cursor: pointer; -webkit-tap-highlight-color: transparent; 
 .ks .range { accent-color: #7a2337; margin: 8px 0 0; }
 .ks-est { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 .ks-pill { font-size: .9rem; font-weight: 700; color: #7a2337; background: #fbf1f3; border: 1px solid #eedde2; border-radius: 999px; padding: 6px 14px; font-variant-numeric: tabular-nums; }
+.ks-pill.wait { color: #6b4a55; background: #fff; border-style: dashed; border-color: #c9a9b3; }
+.pend { font-size: .8rem; color: var(--mauve); }
+.ks-cam { position: relative; width: 210px; height: 210px; border-radius: 28px; background: #fff; border: 2px solid #eedde2; overflow: hidden; display: grid; place-items: center; }
+.ks-cam-ic svg { width: 104px; height: 104px; color: #7a2337; }
+.ks-cam i { position: absolute; left: 14px; right: 14px; top: 50%; height: 3px; border-radius: 3px; background: #7a2337; opacity: .55; }
+.ks-cam.ok { border-color: #5c1828; }
+.ks-cam.ok i { display: none; }
+@media (prefers-reduced-motion: no-preference) { .ks-cam i { animation: kscan 1.6s ease-in-out infinite alternate; } }
+@keyframes kscan { from { top: 10%; } to { top: 88%; } }
 .ks-spin { position: relative; width: 210px; height: 210px; }
 .ks-spin svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ks-spin img { position: absolute; inset: 40px; width: 130px; height: 130px; object-fit: contain; }
@@ -340,7 +349,7 @@ button, label[for] { cursor: pointer; -webkit-tap-highlight-color: transparent; 
       <section class="ks-step ks-welcome" id="ksWelcome">
         <h1><em>Bonjour,</em> bienvenue.</h1>
         <p class="ks-sub">Déposez votre produit, puis lancez la simulation.</p>
-        <p class="ks-note">reglow collecte, une marque partenaire transforme : en peinture, pas en cosmétique.</p>
+        <p class="ks-note">Vous déposez, la marque partenaire récupère et transforme : en peinture, pas en cosmétique.</p>
         <div class="ks-launch">
           <img src="logo-mark.png" alt="" width="120" height="120">
           <button class="btn" id="ksStart" type="button">Lancer la simulation</button>
@@ -354,7 +363,21 @@ button, label[for] { cursor: pointer; -webkit-tap-highlight-color: transparent; 
           <div class="simrow"><div class="gauge" aria-hidden="true"><i id="ksFill"></i></div><div class="simval"><b id="ksPct"></b><span class="muted" id="ksOf"></span></div></div>
           <input class="range" type="range" id="ksRange" min="5" max="90" step="1" aria-label="Part de produit restant, en pourcentage">
         </div>
-        <button class="btn" id="ksWeigh" type="button">Peser</button>
+        <button class="btn" id="ksWeigh" type="button">Montrer à la caméra</button>
+        <div class="ks-card"><h3>Essayer une triche</h3>
+          <div class="ks-prods" id="ksCheat"><button class="chip" type="button" data-cheat="" aria-pressed="true">Produit normal</button><button class="chip" type="button" data-cheat="eau" aria-pressed="false">Rempli d’eau à ras bord</button></div>
+        </div>
+      </section>
+      <section class="ks-step" id="ksCam" hidden>
+        <div class="ks-cam" id="ksCamBox"><span class="ks-cam-ic" id="ksCamIc" aria-hidden="true"></span><i aria-hidden="true"></i></div>
+        <h2 id="ksT2" tabindex="-1">Reconnaissance…</h2>
+        <p class="ks-sub" id="ksCamTxt">La borne compare l’image avec les photos de la base produits.</p>
+      </section>
+      <section class="ks-step" id="ksNo" hidden>
+        <h2 id="ksT5" tabindex="-1">Dépôt <em>refusé</em></h2>
+        <div class="ks-est" id="ksNoEst"></div>
+        <p class="ks-sub" id="ksNoTxt"></p>
+        <button class="btn" id="ksRetry" type="button">Reprendre mon produit</button>
       </section>
       <section class="ks-step" id="ksScale" hidden>
         <div class="ks-spin" id="ksSpin"><svg viewBox="0 0 340 340" aria-hidden="true"><circle cx="170" cy="170" r="160" fill="none" stroke="#f5e2e7" stroke-width="14"/><circle class="ring" cx="170" cy="170" r="160" fill="none" stroke="#7a2337" stroke-width="14" stroke-linecap="round" stroke-dasharray="250 755"/></svg><img src="logo-mark.png" alt="" width="130" height="130"></div>
@@ -414,7 +437,7 @@ button, label[for] { cursor: pointer; -webkit-tap-highlight-color: transparent; 
         <section class="k-screen k-welcome" id="kWelcome" aria-label="Accueil">
           <h1><em>Bonjour,</em> bienvenue.</h1>
           <p class="k-sub">Déposez votre produit, puis scannez ce QR code.</p>
-          <p class="k-note">reglow collecte, une marque partenaire transforme : en peinture, pas en cosmétique.</p>
+          <p class="k-note">Vous déposez, la marque partenaire récupère et transforme : en peinture, pas en cosmétique.</p>
           <div class="k-qrcard">
             <div class="k-qr" id="kQr" role="img" aria-label="QR code à scanner avec votre téléphone"></div>
             <p class="k-cap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>Scannez avec votre téléphone</p>
@@ -495,12 +518,12 @@ var MAP_BORNES = [
   { c: "RG-1006", n: "Montparnasse",          ll: [48.8424, 2.3215] }
 ];
 var PRODUCTS = {
-  "8690001000011": { id: "rouge",   name: "Rouge à lèvres mat",         cat: "Rouge à lèvres", ic: "rouge",   res: 2.3, pts: 10 },
-  "8690001000028": { id: "mascara", name: "Mascara volume",             cat: "Mascara",        ic: "mascara", res: 4,   pts: 10 },
-  "8690001000035": { id: "blush",   name: "Blush",                      cat: "Produit sec",    ic: "sec",     res: 3,   pts: 15 },
-  "8690001000042": { id: "poudre",  name: "Poudre compacte",            cat: "Produit sec",    ic: "sec",     res: 5,   pts: 15 },
-  "8690001000059": { id: "fdt",     name: "Fond de teint longue tenue", cat: "Produit crème",  ic: "creme",   res: 8,   pts: 15 },
-  "8690001000066": { id: "crayon",  name: "Crayon yeux",                cat: "Crayon",         ic: "crayon",  res: 0.5, pts: 5 }
+  "8690001000011": { id: "rouge",   name: "Rouge à lèvres mat",         cat: "Rouge à lèvres", ic: "rouge",   res: 2.3 },
+  "8690001000028": { id: "mascara", name: "Mascara volume",             cat: "Mascara",        ic: "mascara", res: 4 },
+  "8690001000035": { id: "blush",   name: "Blush",                      cat: "Produit sec",    ic: "sec",     res: 3 },
+  "8690001000042": { id: "poudre",  name: "Poudre compacte",            cat: "Produit sec",    ic: "sec",     res: 5 },
+  "8690001000059": { id: "fdt",     name: "Fond de teint longue tenue", cat: "Produit crème",  ic: "creme",   res: 8 },
+  "8690001000066": { id: "crayon",  name: "Crayon yeux",                cat: "Crayon",         ic: "crayon",  res: 0.5 }
 };
 var BYID = {}; Object.keys(PRODUCTS).forEach(function (c) { BYID[PRODUCTS[c].id] = c; });
 /* Simulateur : formats standards (1 ml ≈ 1 g), barème et récompenses d'exemple */
@@ -514,8 +537,19 @@ var SIM = [
   { id: "soin",    name: "Crème de soin",   ic: "pot",     size: 50,  u: "ml" }
 ];
 var SIMBY = {}; SIM.forEach(function (p) { SIMBY[p.id] = p; });
-var PTS_ITEM = 5, PTS_G = 2;
-function simPts(gr) { return PTS_ITEM + Math.round(gr * PTS_G); }
+/* Barème et règles anti-fraude (exemple) :
+   - l'essentiel des points est fixe par produit, crédité tout de suite ;
+   - les points au gramme sont plafonnés et restent en attente du contrôle par échantillon du laboratoire ;
+   - un produit plus lourd que son format d'origine est refusé ;
+   - à partir du 3e produit presque plein déposé le même jour, tout le dépôt reste en attente. */
+var PTS_ITEM = 10, PTS_G = 1, PTS_G_MAX = 5, NEAR_FULL = 80, NEAR_MAX = 2, TOL = 1.05;
+function pendPts(gr) { return Math.min(PTS_G_MAX, Math.round(gr * PTS_G)); }
+function simPts(gr) { return PTS_ITEM + pendPts(gr); }
+function tooHeavy(gr, size) { return gr > size * TOL; }
+function nearToday() { var d = new Date().toDateString(); return state.log.filter(function (l) { return l.near && new Date(l.t).toDateString() === d; }).length; }
+/* répartit les points d'un produit : ok = crédités, pend = en attente */
+function split(gr, near) { var all = simPts(gr), hold = near && nearToday() >= NEAR_MAX; return { all: all, ok: hold ? 0 : PTS_ITEM, pend: hold ? all : pendPts(gr), hold: hold }; }
+Object.keys(PRODUCTS).forEach(function (c) { PRODUCTS[c].pts = simPts(PRODUCTS[c].res); });
 var REWARDS = [
   { pts: 50,  t: "Un échantillon offert" },
   { pts: 100, t: "−10 % sur votre prochain achat" },
@@ -533,7 +567,7 @@ if (!state.used) state.used = [];
 function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
 function totals() {
   var earned = sum(state.log, function (l) { return l.pts; }), spent = sum(state.gifts || [], function (x) { return x.pts; });
-  return { res: sum(state.log, function (l) { return l.res; }), pts: earned - spent, n: state.log.length };
+  return { res: sum(state.log, function (l) { return l.res; }), pts: earned - spent, pend: sum(state.log, function (l) { return l.pend || 0; }), n: state.log.length };
 }
 /* cadeaux : échange d'Eco Points (démonstration, enregistré sur l'appareil) */
 function claimGift(i, el) {
@@ -561,7 +595,7 @@ function refreshGifts() {
 }
 function addDeposit(codes, boxName) {
   var now = Date.now();
-  codes.forEach(function (c, i) { var p = PRODUCTS[c]; state.log.unshift({ t: now + i, bc: c, res: p.res, pts: p.pts, box: boxName }); });
+  codes.forEach(function (c, i) { var p = PRODUCTS[c]; var s = split(p.res); state.log.unshift({ t: now + i, bc: c, res: p.res, pts: s.ok, pend: s.pend, box: boxName }); });
   save();
 }
 
@@ -580,8 +614,8 @@ function vHome() {
       (ui.box ? '<span class="tag"><i aria-hidden="true"></i>' + ui.box + '</span>' : '<span class="tag">Démo</span>') + '</div>' +
     '<div class="hero"><span class="label">Résidu récupéré</span><div class="big">' + (Math.round(t.res * 10) / 10).toLocaleString("fr-FR") + '<small>g</small></div>' +
       '<p class="label">' + next + '</p><div class="bar" role="progressbar" aria-label="Progression vers 100 g" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + pct + '%"></i></div></div>' +
-    '<div class="stats"><div class="card stat"><b>' + t.n + '</b><span class="muted">produits déposés</span></div><div class="card stat"><b>' + t.pts + '</b><span class="muted">Eco Points</span></div></div>' +
-    '<div class="card"><h3>Que devient votre produit ?</h3><ol class="steps"><li>Vous déposez votre produit dans une borne reglow.</li><li>reglow le collecte : nous sommes l’intermédiaire.</li><li>Nous l’envoyons au service R&amp;D d’une marque partenaire.</li><li><span>Le résidu devient de la peinture ou des pigments, <b>pas un nouveau cosmétique</b>.</span></li></ol></div>' +
+    '<div class="stats"><div class="card stat"><b>' + t.n + '</b><span class="muted">produits déposés</span></div><div class="card stat"><b>' + t.pts + '</b><span class="muted">Eco Points' + (t.pend ? ' · ' + t.pend + ' en attente' : '') + '</span></div></div>' +
+    '<div class="card"><h3>Que devient votre produit ?</h3><ol class="steps"><li>Vous déposez votre produit dans une borne reglow.</li><li>Il reste dans un bac fermé à clé, dans son emballage.</li><li>La marque partenaire le récupère avec ses propres livraisons, pour son laboratoire R&amp;D.</li><li><span>Le résidu devient de la peinture ou des pigments, <b>pas un nouveau cosmétique</b>.</span></li></ol></div>' +
     '<div class="card row"><div><b>Pas de borne près de vous ?</b><p class="muted">Estimez les Eco Points des produits entamés que vous avez chez vous.</p></div></div>' +
     '<button class="btn" id="openKs" type="button">Essayer la borne de démonstration</button><button class="btn ghost" data-tab="sim" type="button">Simuler mes Eco Points</button>' +
     '<div class="card"><h3>Comment ça marche</h3><ol class="steps"><li>Déposez votre produit dans une borne reglow.</li><li>Scannez le QR code affiché sur l’écran de la borne.</li><li>La borne pèse le résidu : il s’ajoute ici, avec vos points.</li></ol></div>';
@@ -589,7 +623,7 @@ function vHome() {
 function vDrop() {
   if (ui.done) {
     var d = ui.done;
-    return '<h1>Merci !</h1><div class="result"><span class="muted">Vous avez gagné</span><div class="big">+' + d.pts + ' pts</div><p>≈ ' + g(d.res) + ' de résidu récupéré</p></div>' +
+    return '<h1>Merci !</h1><div class="result"><span class="muted">Vous avez gagné</span><div class="big">+' + d.ok + ' pts</div><p>≈ ' + g(d.res) + ' de résidu récupéré' + (d.pts > d.ok ? ' · +' + (d.pts - d.ok) + ' en attente de contrôle' : '') + '</p></div>' +
       '<div class="card list">' + d.codes.map(function (c) { var p = PRODUCTS[c]; return '<div class="kv"><span class="with-ico">' + svgIco(p.ic) + p.name + '</span><span>≈ ' + g(p.res) + '</span></div>'; }).join("") + '</div>' +
       '<button class="btn" id="again" type="button">Déposer un autre produit</button><button class="btn ghost" data-tab="history" type="button">Voir l’historique</button>';
   }
@@ -605,7 +639,7 @@ function vDrop() {
   var ok = !!(ui.box && ui.sel.length);
   return '<h1>Déposer un produit</h1>' +
     '<div class="card"><h3>1. Borne</h3>' + boxCard + '</div>' +
-    '<div class="card"><h3>2. Code-barres scanné</h3><div class="chips">' + chips + '</div>' +
+    '<div class="card"><h3>2. Produit reconnu</h3><div class="chips">' + chips + '</div>' +
       '<label class="btn ghost" for="shot" style="margin-top:12px">' + svgIco("camera") + 'Scanner avec l’appareil photo</label></div>' +
     '<div class="scale"><h3>3. Pesée</h3><div class="display">≈ ' + (Math.round(res * 10) / 10).toLocaleString("fr-FR") + '<small>g de résidu</small></div>' + lines + '</div>' +
     '<div class="card row"><div><b>Points estimés</b><p class="muted">Selon le produit</p></div><span class="plus" style="font-size:1.4rem">+' + pts + '</span></div>' +
@@ -615,10 +649,11 @@ function vDrop() {
 function vHistory() {
   var rows = state.log.map(function (l) {
     var p = PRODUCTS[l.bc] || { name: l.name, ic: l.ic };
-    return '<li class="card item">' + icon(p.ic) + '<div class="t"><span>' + esc(p.name) + '</span><span class="muted">≈ ' + g(l.res) + ' · ' + fmtDate(l.t) + '</span></div><span class="plus">+' + l.pts + ' pts</span></li>';
+    return '<li class="card item">' + icon(p.ic) + '<div class="t"><span>' + esc(p.name) + '</span><span class="muted">≈ ' + g(l.res) + ' · ' + fmtDate(l.t) + '</span>' + (l.pend ? '<span class="pend">+' + l.pend + ' en attente de contrôle</span>' : '') + '</div><span class="plus">+' + l.pts + ' pts</span></li>';
   }).join("");
   var gifts = (state.gifts || []).map(function (x) { return '<li class="card item">' + icon("check") + '<div class="t"><span>' + esc(x.title) + '</span><span class="muted">Cadeau obtenu · ' + fmtDate(x.t) + '</span></div><span class="plus">−' + x.pts + ' pts</span></li>'; }).join("");
-  return '<h1>Historique</h1>' + (gifts ? '<h3>Cadeaux obtenus</h3><ul class="list">' + gifts + '</ul><h3>Dépôts</h3>' : '') + (rows ? '<ul class="list">' + rows + '</ul>' : '<p class="muted">Aucun dépôt pour le moment.</p>') +
+  var pend = totals().pend, lab = pend ? '<div class="card"><h3>' + pend + ' Eco Points en attente</h3><p class="muted">Les points au gramme sont crédités après un contrôle par échantillon au laboratoire de la marque.</p><button class="btn ghost" id="labOk" type="button" style="margin-top:12px">Simuler le contrôle du laboratoire</button></div>' : '';
+  return '<h1>Historique</h1>' + lab + (gifts ? '<h3>Cadeaux obtenus</h3><ul class="list">' + gifts + '</ul><h3>Dépôts</h3>' : '') + (rows ? '<ul class="list">' + rows + '</ul>' : '<p class="muted">Aucun dépôt pour le moment.</p>') +
     '<p class="note">Démonstration : vos dépôts sont enregistrés uniquement sur cet appareil.</p><button class="link" id="reset" type="button">Réinitialiser la démonstration</button>';
 }
 function giftsHTML(pts) {
@@ -698,7 +733,7 @@ function vSim() {
       '<div class="kv"><span>Eco Points estimés</span><span class="plus" id="simP">+' + c.pts + '</span></div></div>' +
       '<button class="btn" id="simAdd" type="button">Ajouter à ma trousse</button></div>' +
     '<div class="card"><h3>3. Ma trousse</h3>' + bag + '</div>' + total +
-    '<p class="note">Simulation indicative : formats standards, 1 ml ≈ 1 g. Barème d’exemple : ' + PTS_ITEM + ' Eco Points par produit rapporté + ' + PTS_G + ' par gramme de résidu. Récompenses d’exemple, financées par les marques partenaires.</p>';
+    '<p class="note">Simulation indicative : formats standards, 1 ml ≈ 1 g. Barème d’exemple : ' + PTS_ITEM + ' Eco Points par produit rapporté + ' + PTS_G + ' par gramme de résidu, ' + PTS_G_MAX + ' au maximum, crédités après contrôle. Récompenses d’exemple, financées par les marques partenaires.</p>';
 }
 function simPaint() {
   var c = simCur();
@@ -747,7 +782,7 @@ document.addEventListener("click", function (e) {
       list: items.map(function (x) { return '<div class="kv"><span class="with-ico">' + svgIco(x.ic) + x.name + '</span><span>≈ ' + g(x.res) + '</span></div>'; }).join(""),
       save: function () {
         var now = Date.now();
-        items.forEach(function (x, i) { state.log.unshift({ t: now + i, bc: null, name: x.name, ic: x.ic, res: x.res, pts: x.pts, box: "Simulation" }); });
+        items.forEach(function (x, i) { var near = x.pct >= NEAR_FULL, s = split(x.res, near); state.log.unshift({ t: now + i, bc: null, name: x.name, ic: x.ic, res: x.res, pts: s.ok, pend: s.pend, near: near, box: "Simulation" }); });
         save(); ui.sim.bag = [];
       }
     });
@@ -757,9 +792,14 @@ document.addEventListener("click", function (e) {
   if (el.id === "validate") {
     if (!ui.box || !ui.sel.length) return;
     var codes = ui.sel.slice();
-    addDeposit(codes, BOXES[ui.box]);
-    ui.done = { codes: codes, res: sum(codes, function (c) { return PRODUCTS[c].res; }), pts: sum(codes, function (c) { return PRODUCTS[c].pts; }) };
+    var b0 = totals().pts; addDeposit(codes, BOXES[ui.box]);
+    ui.done = { codes: codes, ok: totals().pts - b0, res: sum(codes, function (c) { return PRODUCTS[c].res; }), pts: sum(codes, function (c) { return PRODUCTS[c].pts; }) };
     ui.sel = []; return render();
+  }
+  if (el.id === "labOk") {
+    var won2 = totals().pend;
+    state.log.forEach(function (l) { l.pts += l.pend || 0; l.pend = 0; }); save(); render();
+    return toast("Contrôle conforme : +" + won2 + " Eco Points crédités.", 4000);
   }
   if (el.id === "reset") { state = seed(); save(); ui.sel = []; ui.done = null; render(); return toast("Démonstration réinitialisée."); }
 });
@@ -796,12 +836,14 @@ $("shot").addEventListener("change", function () {
 });
 
 /* ---------- borne de démonstration sur téléphone (#simulation) ---------- */
-var ks = { pid: "fdt", pct: 26, clock: 0 };
-function ksShow(id) { ["ksWelcome", "ksForm", "ksScale", "ksDone"].forEach(function (k) { $(k).hidden = k !== id; }); $("ks").querySelector(".ks-body").scrollTop = 0; }
+var ks = { pid: "fdt", pct: 26, clock: 0, cheat: "" };
+function ksShow(id) { ["ksWelcome", "ksForm", "ksCam", "ksScale", "ksNo", "ksDone"].forEach(function (k) { $(k).hidden = k !== id; }); $("ks").querySelector(".ks-body").scrollTop = 0; }
 function ksTick() { $("ksClock").textContent = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }); }
-function ksCur() { var p = SIMBY[ks.pid], gr = p.size * ks.pct / 100; return { p: p, g: Math.round(gr * 10) / 10, pts: simPts(gr) }; }
+/* triche « eau » : emballage rempli à ras bord, donc au-delà du contenu d'origine */
+function ksCur() { var p = SIMBY[ks.pid], pct = ks.cheat ? 125 : ks.pct, gr = Math.round(p.size * pct / 100 * 10) / 10; return { p: p, g: gr, near: pct >= NEAR_FULL, s: split(gr, pct >= NEAR_FULL) }; }
 function ksPaint() {
-  var c = ksCur();
+  var c = ksCur(); c.g = c.p.size * ks.pct / 100;
+  $("ksCheat").querySelectorAll("[data-cheat]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.cheat === ks.cheat)); });
   $("ksPct").textContent = ks.pct + " %"; $("ksFill").style.height = ks.pct + "%"; $("ksRange").value = ks.pct;
   $("ksOf").textContent = "≈ " + g(c.g) + " · d’un format de " + String(c.p.size).replace(".", ",") + " " + c.p.u;
 }
@@ -810,9 +852,21 @@ function ksProds() {
 }
 function ksOpen() {
   $("ks").hidden = false; ksTick(); clearInterval(ks.clock); ks.clock = setInterval(ksTick, 15000);
-  ksProds(); ksPaint(); ksShow("ksWelcome"); $("ksStart").focus();
+  ks.cheat = ""; ksProds(); ksPaint(); ksShow("ksWelcome"); $("ksStart").focus();
 }
 function ksClose(tab) { $("ks").hidden = true; clearInterval(ks.clock); if (/^#simul/i.test(location.hash)) history.replaceState(null, "", location.pathname + location.search); go(tab || "home"); }
+/* reconnaissance par image (simulée ici) : la photo est comparée aux photos fournies par la marque */
+function ksCam() {
+  var p = SIMBY[ks.pid];
+  $("ksCamBox").classList.remove("ok"); $("ksCamIc").innerHTML = svgIco(p.ic);
+  $("ksT2").textContent = "Reconnaissance…"; $("ksCamTxt").textContent = "La borne compare l’image avec les photos de la base produits.";
+  ksShow("ksCam"); $("ksT2").focus();
+  setTimeout(function () {
+    if ($("ks").hidden || $("ksCam").hidden) return;
+    $("ksCamBox").classList.add("ok"); $("ksT2").textContent = p.name; $("ksCamTxt").textContent = "Produit reconnu. La borne connaît son poids à vide.";
+    setTimeout(function () { if (!$("ks").hidden && !$("ksCam").hidden) ksWeigh(); }, 1800);
+  }, REDUCE ? 400 : 2200);
+}
 function ksWeigh() {
   var c = ksCur();
   $("ksT3").textContent = "Pesée en cours…"; $("ksG").textContent = "…"; $("ksSpin").classList.remove("done"); $("ksAsk").hidden = true;
@@ -827,13 +881,19 @@ function ksWeigh() {
     if ($("ks").hidden) return;
     fin = true; $("ksT3").textContent = "Pesée terminée"; $("ksSpin").classList.add("done");
     $("ksG").textContent = (Math.round(c.g * 10) / 10).toLocaleString("fr-FR", { minimumFractionDigits: 1 });
-    $("ksAskEst").innerHTML = '<span class="ks-pill">≈ ' + g(c.g) + '</span><span class="ks-pill">+' + c.pts + ' Eco Points</span>';
+    if (tooHeavy(c.g, c.p.size)) {
+      $("ksNoEst").innerHTML = '<span class="ks-pill">Mesuré ≈ ' + g(c.g) + '</span><span class="ks-pill">Format d’origine ' + g(c.p.size) + '</span>';
+      $("ksNoTxt").textContent = "Le contenu pèse plus que le produit neuf. Ce n’est donc pas seulement du produit d’origine : aucun point n’est ajouté.";
+      ksShow("ksNo"); $("ksT5").focus(); return;
+    }
+    var pills = '<span class="ks-pill">+' + c.s.ok + ' Eco Points</span>' + (c.s.pend ? '<span class="ks-pill wait">+' + c.s.pend + ' en attente de contrôle</span>' : '') + (c.s.hold ? '<p class="ks-note">Plusieurs produits presque pleins aujourd’hui : les points seront crédités après contrôle.</p>' : '');
+    $("ksAskEst").innerHTML = '<span class="ks-pill">≈ ' + g(c.g) + '</span>' + pills;
     $("ksAsk").hidden = false; $("ksAccept").focus();
     $("ksRefuse").onclick = function () { ksShow("ksWelcome"); $("ksStart").focus(); };
     $("ksAccept").onclick = function () {
-    state.log.unshift({ t: Date.now(), bc: null, name: c.p.name, ic: c.p.ic, res: c.g, pts: c.pts, box: "Borne de démonstration" }); save();
+    state.log.unshift({ t: Date.now(), bc: null, name: c.p.name, ic: c.p.ic, res: c.g, pts: c.s.ok, pend: c.s.pend, near: c.near, box: "Borne de démonstration" }); save();
     var tot = totals().pts;
-    $("ksEarn").innerHTML = '<span class="ks-pill">' + c.p.name + ' · ≈ ' + g(c.g) + '</span><span class="ks-pill">+' + c.pts + ' Eco Points</span>';
+    $("ksEarn").innerHTML = '<span class="ks-pill">' + c.p.name + ' · ≈ ' + g(c.g) + '</span>' + pills;
     $("ksTotal").innerHTML = "Votre total : <b>" + tot + " Eco Points</b>";
     $("ksGifts").innerHTML = giftsHTML(tot);
     ksShow("ksDone"); $("ksT4").focus(); render();
@@ -843,7 +903,9 @@ function ksWeigh() {
 $("ksStart").addEventListener("click", function () { ksShow("ksForm"); });
 $("ksProds").addEventListener("click", function (e) { var b = e.target.closest("[data-ks]"); if (!b) return; ks.pid = b.dataset.ks; ksProds(); ksPaint(); $("ksProds").querySelector('[data-ks="' + ks.pid + '"]').focus(); });
 $("ksRange").addEventListener("input", function () { ks.pct = +this.value; ksPaint(); });
-$("ksWeigh").addEventListener("click", ksWeigh);
+$("ksWeigh").addEventListener("click", ksCam);
+$("ksCheat").addEventListener("click", function (e) { var b = e.target.closest("[data-cheat]"); if (!b) return; ks.cheat = b.dataset.cheat; ksPaint(); });
+$("ksRetry").addEventListener("click", function () { ks.cheat = ""; ksPaint(); ksShow("ksForm"); $("ksWeigh").focus(); });
 $("ksAccount").addEventListener("click", function () { ksClose("home"); });
 $("ksClose").addEventListener("click", function () { ksClose("home"); });
 
@@ -872,9 +934,9 @@ function weighOverlay(o) {
   })(t0);
   function accept() {
     if (over) return; over = true; clearTimeout(fb);
-    o.save();
-    $("ovPts").textContent = "+" + o.pts + " Eco Points";
-    $("ovRes").textContent = "≈ " + g(o.res) + " de résidu récupéré";
+    var b4 = totals(); o.save(); var af = totals(), got = af.pts - b4.pts, wait = af.pend - b4.pend;
+    $("ovPts").textContent = "+" + got + " Eco Points";
+    $("ovRes").textContent = "≈ " + g(o.res) + " de résidu récupéré" + (wait ? " · +" + wait + " en attente de contrôle" : "");
     $("ovList").innerHTML = o.list;
     var tot = totals().pts; $("ovTotal").innerHTML = "Votre total : <b>" + tot + " Eco Points</b>"; $("ovGifts").innerHTML = giftsHTML(tot);
     $("ovWeigh").hidden = true; $("ovDone").hidden = false; $("ov").setAttribute("aria-labelledby", "ovT2");
@@ -893,7 +955,7 @@ function weighOverlay(o) {
   setTimeout(function () {
     fin = true; ready = true; $("ovT1").textContent = "Pesée terminée";
     $("ovG").textContent = (Math.round(o.res * 10) / 10).toLocaleString("fr-FR", { minimumFractionDigits: 1 }); $("ovBar").style.width = "100%";
-    $("ovAskP").textContent = "+" + o.pts + " Eco Points";
+    $("ovAskP").textContent = "Jusqu’à +" + o.pts + " Eco Points";
     $("ovAsk").hidden = false;
     if (pending) return o.decide(pending);
     /* sans liaison avec la borne, le téléphone propose lui-même les boutons */
@@ -1027,7 +1089,7 @@ if (KIOSK) (function () {
   }
   function showAsk() {
     var p = PRODUCTS[sel];
-    $("kAskProd").innerHTML = '<span class="k-ico">' + svgIco(p.ic) + '</span><div><p>' + p.cat + ' identifié</p><h3>' + p.name + '</h3><div class="k-pills"><span class="k-pill">≈ ' + g(p.res) + ' de résidu</span><span class="k-pill">+' + p.pts + ' points</span></div></div>';
+    $("kAskProd").innerHTML = '<span class="k-ico">' + svgIco(p.ic) + '</span><div><p>' + p.cat + ' identifié</p><h3>' + p.name + '</h3><div class="k-pills"><span class="k-pill">≈ ' + g(p.res) + ' de résidu</span><span class="k-pill">+' + p.pts + ' points max.</span></div></div>';
     go("ask"); $("kAccept").focus();
     clr("w"); T.w = setTimeout(home, 120000);
   }
@@ -1041,7 +1103,7 @@ if (KIOSK) (function () {
   });
   function showDone() {
     var p = PRODUCTS[sel];
-    $("kProd").innerHTML = '<span class="k-ico">' + svgIco(p.ic) + '</span><div><p>' + p.cat + ' identifié</p><h3>' + p.name + '</h3><div class="k-pills"><span class="k-pill">≈ ' + g(p.res) + ' de résidu</span><span class="k-pill">+' + p.pts + ' points</span></div></div>';
+    $("kProd").innerHTML = '<span class="k-ico">' + svgIco(p.ic) + '</span><div><p>' + p.cat + ' identifié</p><h3>' + p.name + '</h3><div class="k-pills"><span class="k-pill">≈ ' + g(p.res) + ' de résidu</span><span class="k-pill">+' + p.pts + ' points max.</span></div></div>';
     go("done");
     var bar = $("kCd"), dur = 12000;
     bar.style.transition = "none"; bar.style.transform = "scaleX(1)"; void bar.offsetWidth;
