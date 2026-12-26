@@ -340,7 +340,7 @@ button, label[for] { cursor: pointer; -webkit-tap-highlight-color: transparent; 
       <section class="ks-step ks-welcome" id="ksWelcome">
         <h1><em>Bonjour,</em> bienvenue.</h1>
         <p class="ks-sub">Déposez votre produit, puis lancez la simulation.</p>
-        <p class="ks-note">reglow collecte, une marque partenaire transforme : en peinture, pas en cosmétique.</p>
+        <p class="ks-note">Vous déposez, la marque partenaire récupère et transforme : en peinture, pas en cosmétique.</p>
         <div class="ks-launch">
           <img src="logo-mark.png" alt="" width="120" height="120">
           <button class="btn" id="ksStart" type="button">Lancer la simulation</button>
@@ -414,7 +414,7 @@ button, label[for] { cursor: pointer; -webkit-tap-highlight-color: transparent; 
         <section class="k-screen k-welcome" id="kWelcome" aria-label="Accueil">
           <h1><em>Bonjour,</em> bienvenue.</h1>
           <p class="k-sub">Déposez votre produit, puis scannez ce QR code.</p>
-          <p class="k-note">reglow collecte, une marque partenaire transforme : en peinture, pas en cosmétique.</p>
+          <p class="k-note">Vous déposez, la marque partenaire récupère et transforme : en peinture, pas en cosmétique.</p>
           <div class="k-qrcard">
             <div class="k-qr" id="kQr" role="img" aria-label="QR code à scanner avec votre téléphone"></div>
             <p class="k-cap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>Scannez avec votre téléphone</p>
@@ -581,7 +581,7 @@ function vHome() {
     '<div class="hero"><span class="label">Résidu récupéré</span><div class="big">' + (Math.round(t.res * 10) / 10).toLocaleString("fr-FR") + '<small>g</small></div>' +
       '<p class="label">' + next + '</p><div class="bar" role="progressbar" aria-label="Progression vers 100 g" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + pct + '%"></i></div></div>' +
     '<div class="stats"><div class="card stat"><b>' + t.n + '</b><span class="muted">produits déposés</span></div><div class="card stat"><b>' + t.pts + '</b><span class="muted">Eco Points</span></div></div>' +
-    '<div class="card"><h3>Que devient votre produit ?</h3><ol class="steps"><li>Vous déposez votre produit dans une borne reglow.</li><li>reglow le collecte : nous sommes l’intermédiaire.</li><li>Nous l’envoyons au service R&amp;D d’une marque partenaire.</li><li><span>Le résidu devient de la peinture ou des pigments, <b>pas un nouveau cosmétique</b>.</span></li></ol></div>' +
+    '<div class="card"><h3>Que devient votre produit ?</h3><ol class="steps"><li>Vous déposez votre produit dans une borne reglow.</li><li>Il reste dans un bac fermé à clé, dans son emballage.</li><li>La marque partenaire le récupère avec ses propres livraisons, pour son laboratoire R&amp;D.</li><li><span>Le résidu devient de la peinture ou des pigments, <b>pas un nouveau cosmétique</b>.</span></li></ol></div>' +
     '<div class="card row"><div><b>Pas de borne près de vous ?</b><p class="muted">Estimez les Eco Points des produits entamés que vous avez chez vous.</p></div></div>' +
     '<button class="btn" id="openKs" type="button">Essayer la borne de démonstration</button><button class="btn ghost" data-tab="sim" type="button">Simuler mes Eco Points</button>' +
     '<div class="card"><h3>Comment ça marche</h3><ol class="steps"><li>Déposez votre produit dans une borne reglow.</li><li>Scannez le QR code affiché sur l’écran de la borne.</li><li>La borne pèse le résidu : il s’ajoute ici, avec vos points.</li></ol></div>';

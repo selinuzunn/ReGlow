@@ -1,6 +1,6 @@
 # reglow
 
-Démonstration de reglow : reglow collecte, comme intermédiaire, le résidu des produits de maquillage finis ou inutilisés. Il est envoyé au service R&D de marques partenaires, qui le transforment en peinture (par exemple pour de nouveaux emballages), pas en nouveau cosmétique.
+Démonstration de reglow : les clientes déposent leurs produits de maquillage finis ou inutilisés dans une borne en boutique. Les marques partenaires les récupèrent avec leurs propres livraisons, pour leur service R&D, qui transforme le résidu en peinture (par exemple pour de nouveaux emballages), pas en nouveau cosmétique.
 
 - **Application téléphone** : `index.html`. Onglets Accueil, Simuler, Déposer, Historique : résidu récupéré (en grammes), Eco Points, dépôts avec une icône par produit.
 - **Borne de démonstration sur téléphone** : `index.html#simulation` (QR code de la présentation : `qr-simulation.png`). L’écran de la borne s’affiche sur le téléphone : Bonjour, bienvenue → choix du produit et de ce qu’il en reste → Peser → C’est terminé ! Le dépôt s’ajoute au compte.
